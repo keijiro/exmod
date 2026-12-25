@@ -32,17 +32,20 @@ considered the work done.
 
 ## Videos
 
-**Warning: the videos contain rapid cuts and flashing images.** Click a
-picture to open its video.
+**Warning: the videos contain rapid cuts and flashing images.**
 
-| Claude Opus 5.6 | GPT-6.3 Astra |
-| --- | --- |
-| [![Video of the Claude Opus 5.6 version](Media/opus-5-6-04.png)](Media/opus-5-6.mp4) | [![Video of the GPT-6.3 Astra version](Media/6-3-astra-05.png)](Media/6-3-astra.mp4) |
-| [opus-5-6.mp4](Media/opus-5-6.mp4) | [6-3-astra.mp4](Media/6-3-astra.mp4) |
+### Claude Opus 5.6
 
-Each video is 15 seconds long, 1920 x 1080 at 60 fps, silent and encoded in
-H.265. If the browser can't play one, download it and open it in a video
-player.
+https://github.com/user-attachments/assets/01735274-f13b-44bb-a269-cac07750c5af
+
+### GPT-6.3 Astra
+
+https://github.com/user-attachments/assets/f424a07c-76c5-4278-a2d9-1cd580efaa1b
+
+Each video is 15 seconds long, 1920 x 1080 at 60 fps and silent. The
+players above show H.264 copies compressed to fit GitHub's attachment limit.
+The repository holds H.265 versions in higher quality:
+[opus-5-6.mp4](Media/opus-5-6.mp4) · [6-3-astra.mp4](Media/6-3-astra.mp4).
 
 They were recorded in the Editor from commits [`21ea1f5`](https://github.com/keijiro/exmod/commit/21ea1f5f88c71bd6d533944d1f71a4786b7cdbc4)
 (Opus) and [`85fc4a5`](https://github.com/keijiro/exmod/commit/85fc4a552302f3a930b69a8fd1344c45fd3f3d4d)
