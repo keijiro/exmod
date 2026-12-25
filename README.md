@@ -2,7 +2,13 @@
 
 **Expired Modernity: stock visual effects, mass-produced by coding agents**
 
-25 December 2026 · Unity 6000.7 on macOS
+<p align="center">
+<img src="Media/opus-5-6-02.png" width="19%" alt="Exmod effect, Claude Opus 5.6 version">
+<img src="Media/6-3-astra-01.png" width="19%" alt="Exmod effect, GPT-6.3 Astra version">
+<img src="Media/opus-5-6-05.png" width="19%" alt="Exmod effect, Claude Opus 5.6 version">
+<img src="Media/6-3-astra-04.png" width="19%" alt="Exmod effect, GPT-6.3 Astra version">
+<img src="Media/opus-5-6-06.png" width="19%" alt="Exmod effect, Claude Opus 5.6 version">
+</p>
 
 Exmod turns a camera or video feed of a person into the halftones, stripes
 and slices of a familiar kind of motion graphics, cut on the beat. The brief
