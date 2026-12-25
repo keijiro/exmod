@@ -13,12 +13,14 @@ public sealed class DemoView : MonoBehaviour
     readonly List<string> _sourceChoices = new();
     PanelRenderer _panelRenderer;
     Image _compositeImage;
+    Image _inputImage;
     DropdownField _sourceDropdown;
     VisualElement _controls;
     DropdownField _effectDropdown;
     OutputDisplay _display;
     bool _showControls;
     Texture _compositeTexture;
+    Texture _inputTexture;
     int _uiVersion = -1;
     int _selectedSourceIndex = -1;
 
@@ -48,6 +50,7 @@ public sealed class DemoView : MonoBehaviour
         _panelRenderer = null;
         _display = null;
         _compositeTexture = null;
+        _inputTexture = null;
         UnbindUI();
     }
 
@@ -73,6 +76,16 @@ public sealed class DemoView : MonoBehaviour
             _sourceDropdown.SetValueWithoutNotify(string.Empty);
     }
 
+    internal void SetInput(Texture input)
+    {
+        _inputTexture = input;
+        if (_inputImage == null) return;
+        _inputImage.image = input;
+        if (input == null) return;
+        _inputImage.style.aspectRatio = (float)input.width / input.height;
+        _inputImage.MarkDirtyRepaint();
+    }
+
     internal void SetImage(Texture composite)
     {
         if (_controls != null && _compositeTexture != composite)
@@ -93,6 +106,7 @@ public sealed class DemoView : MonoBehaviour
 
         UnbindUI();
         _compositeImage = root.Q<Image>("compositeImage");
+        _inputImage = root.Q<Image>("inputImage");
         _sourceDropdown = root.Q<DropdownField>("sourceDropdown");
 
         _controls = root.Q("controls");
@@ -111,6 +125,7 @@ public sealed class DemoView : MonoBehaviour
         _compositeImage.scaleMode = ScaleMode.ScaleToFit;
         BindSourceDropdown();
         SetImage(_compositeTexture);
+        SetInput(_inputTexture);
     }
 
     void UnbindUI()
@@ -124,6 +139,7 @@ public sealed class DemoView : MonoBehaviour
         _effectDropdown = null;
         _sourceDropdown = null;
         _compositeImage = null;
+        _inputImage = null;
     }
 
     void BindSourceDropdown()

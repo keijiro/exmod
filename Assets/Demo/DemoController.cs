@@ -27,7 +27,10 @@ public sealed class DemoController : MonoBehaviour
     void Update()
     {
         if (_source.TryGetFrame(out var frame))
+        {
+            _view.SetInput(frame);
             _presentation.Enqueue(frame);
+        }
 
         _presentation.Tick();
         _view.SetImage(_display.CompositeTexture);
@@ -75,8 +78,11 @@ public sealed class DemoController : MonoBehaviour
         _view.SetSelectedSource(_source.SelectedSourceIndex);
     }
 
-    void OnSynchronizationResetRequested(bool loop) =>
+    void OnSynchronizationResetRequested(bool loop)
+    {
+        if (!loop) _view.SetInput(null);
         _presentation.ResetSynchronization(loop);
+    }
 }
 
 } // namespace Rvm.Demo
