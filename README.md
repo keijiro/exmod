@@ -10,12 +10,14 @@
 <img src="Media/opus-5-6-06.png" width="19%" alt="Exmod effect, Claude Opus 5.6 version">
 </p>
 
-Exmod turns a camera or video feed of a person into the halftones, stripes
+Exmod is a benchmark project for coding agents. It measures and compares how
+well each agent creates visual effects, and how cost-effectively it does so.
+
+The project turns a camera or video feed of a person into the halftones, stripes
 and slices of a familiar kind of motion graphics, cut on the beat. The brief
 asked for as many variations as possible. Two coding agents took nearly the
 same brief and built it separately, starting from a demo that only composited
-the output of Robust Video Matting (RVM). This report brings their results
-together.
+the output of Robust Video Matting (RVM). This report compares the results.
 
 | | Claude Opus 5.6 | GPT-6.3 Astra |
 | --- | ---: | ---: |
@@ -137,8 +139,8 @@ from the first cycle, and the commits. The recorded version includes them.
 
 ## What the sessions verified
 
-Each agent chose its own tests, so the results are not a benchmark of one
-version against the other.
+Each agent chose its own tests, so the results in this section are not
+directly comparable.
 
 | | Claude Opus 5.6 | GPT-6.3 Astra |
 | --- | --- | --- |
