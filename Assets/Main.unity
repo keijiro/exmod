@@ -195,6 +195,10 @@ PanelRenderer:
   m_PivotReferenceSize: 0
   m_Pivot: 0
   m_Position: 0
+  m_GenerateAccessibilityHierarchy: 1
+  m_TrackScreenSpacePosition: 0
+  m_ScreenSpaceOffsetX: 0
+  m_ScreenSpaceOffsetY: 0
 --- !u!4 &231048557
 Transform:
   m_ObjectHideFlags: 0
@@ -293,28 +297,20 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1319997172}
-  - component: {fileID: 1319997171}
+  - component: {fileID: 1319997179}
+  - component: {fileID: 1319997178}
+  - component: {fileID: 1319997177}
+  - component: {fileID: 1319997176}
+  - component: {fileID: 1319997175}
+  - component: {fileID: 1319997174}
+  - component: {fileID: 1319997173}
   m_Layer: 0
-  m_Name: Output
+  m_Name: Effects
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1319997171
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1319997170}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5c0e4058f02114efeb26a40223fac2d7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Rvm.Demo::Rvm.Demo.OutputDisplay
-  _compositeShader: {fileID: 4800000, guid: 090c9f1039de24c72abf4015296451f6, type: 3}
-  _preprocessShader: {fileID: 4800000, guid: a893605a8835f42bcb03057f06bf6899, type: 3}
 --- !u!4 &1319997172
 Transform:
   m_ObjectHideFlags: 0
@@ -330,6 +326,124 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1360819827}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1319997173
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1319997170}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d425577d442e2427d921bed64e0e4a48, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Exmod.Effects::Exmod.EffectDirector
+  <PaletteSet>k__BackingField: {fileID: 11400000, guid: 86156a9acc73a421f837f9a078152176, type: 2}
+  <PaletteChangeProbability>k__BackingField: 0.3
+  <Resolution>k__BackingField: {x: 0, y: 0}
+  <SoloEffect>k__BackingField: 
+  _effectShader: {fileID: 4800000, guid: c67677755be184b88ab9508aa9537557, type: 3}
+  _distanceFieldShader: {fileID: 4800000, guid: e4c50675aead74e2fa151438abc24a2e, type: 3}
+--- !u!114 &1319997174
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1319997170}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4e5177a9bc354fbdbee7cc0869bb47d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Exmod.Effects::Exmod.WordAtlas
+  _font: {fileID: 12800000, guid: aea9bbab148d34525ad861a45c4e1478, type: 3}
+  _words:
+  - KICK
+  - BEAT
+  - BASS
+  - DROP
+  - MOVE
+  - JUMP
+  - LOUD
+  - BOOM
+  - FUNK
+  - RAVE
+  - HYPE
+  - SNAP
+  - PUMP
+  - FLIP
+  - WILD
+  - ROCK
+  _shader: {fileID: 4800000, guid: 8305b17d8d4ac4e25a8e34e4dedc4a3f, type: 3}
+--- !u!114 &1319997175
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1319997170}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c94d9218dfed485f933dc8055b3a4cb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Exmod.Effects::Exmod.SolidRenderer
+  _shader: {fileID: 4800000, guid: 1da7dd1b15e44465ea041a71ff0a3450, type: 3}
+--- !u!114 &1319997176
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1319997170}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c251827f7c91e498da1ea7acf4142a65, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Exmod.Effects::Exmod.SubjectTracker
+  <Follow>k__BackingField: 0.5
+--- !u!114 &1319997177
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1319997170}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 812928545cf0146d1a20f94e801d6a87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MoveNet.CoreML::MoveNet.CoreML.PoseDetector
+  <Input>k__BackingField: {fileID: 0}
+  <TrackPose>k__BackingField: 1
+  <Model>k__BackingField: 0
+  <ComputeUnits>k__BackingField: 0
+--- !u!114 &1319997178
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1319997170}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b11c7a7e26c5046f494559456dcc7dcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Exmod.Effects::Exmod.SubjectFrame
+  _shader: {fileID: 4800000, guid: 7db370910c2954c10bd0a4a21db8d29b, type: 3}
+--- !u!114 &1319997179
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1319997170}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a0232fb413545420eb64ba028e892c04, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Exmod.Effects::Exmod.BeatClock
+  <Bpm>k__BackingField: 120
+  <EighthNoteProbability>k__BackingField: 0.35
 --- !u!1 &1360819825
 GameObject:
   m_ObjectHideFlags: 0
@@ -361,7 +475,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Rvm.Demo::Rvm.Demo.DemoController
   _source: {fileID: 1559785459}
   _presentation: {fileID: 1214379905}
-  _display: {fileID: 1319997171}
+  _effects: {fileID: 1319997173}
   _view: {fileID: 231048561}
 --- !u!4 &1360819827
 Transform:

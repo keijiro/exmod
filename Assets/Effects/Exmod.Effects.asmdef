@@ -1,0 +1,5 @@
+{
+  "name": "Exmod.Effects",
+  "rootNamespace": "Exmod",
+  "references": ["MoveNet.CoreML"]
+}

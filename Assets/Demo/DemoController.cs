@@ -1,4 +1,5 @@
 using System.Collections;
+using Exmod;
 using UnityEngine;
 
 namespace Rvm.Demo {
@@ -7,15 +8,15 @@ public sealed class DemoController : MonoBehaviour
 {
     [SerializeField] DemoInput _source = null;
     [SerializeField] PresentationPipeline _presentation = null;
-    [SerializeField] OutputDisplay _display = null;
+    [SerializeField] EffectDirector _effects = null;
     [SerializeField] DemoView _view = null;
 
     // MonoBehaviour implementation
 
     void OnEnable()
     {
-        _display.Initialize();
-        _presentation.Initialize(_display);
+        _effects.Initialize();
+        _presentation.Initialize(_effects);
         _source.SynchronizationResetRequested += OnSynchronizationResetRequested;
 
         _view.SourceSelectionChanged += OnSourceSelectionChanged;
@@ -30,7 +31,8 @@ public sealed class DemoController : MonoBehaviour
             _presentation.Enqueue(frame);
 
         _presentation.Tick();
-        _view.SetImage(_display.CompositeTexture);
+        _effects.Tick();
+        _view.SetImage(_effects.Output);
     }
 
     void OnDisable()
@@ -48,7 +50,7 @@ public sealed class DemoController : MonoBehaviour
         }
 
         _presentation?.Release();
-        _display?.Release();
+        if (_effects != null) _effects.Release();
     }
 
     // Source initialization

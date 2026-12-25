@@ -1,3 +1,4 @@
+using Exmod;
 using Rvm.CoreML;
 using UnityEngine;
 
@@ -9,16 +10,16 @@ namespace Rvm.Demo {
 public sealed class PresentationPipeline : MonoBehaviour
 {
     MatteGenerator _generator;
-    OutputDisplay _display;
+    EffectDirector _effects;
     RenderTexture _pendingFrame;
     RenderTexture _submittedFrame;
     ulong _submittedOutputVersion;
     string _handledInferenceError;
 
-    internal void Initialize(OutputDisplay display)
+    internal void Initialize(EffectDirector effects)
     {
         _generator = GetComponent<MatteGenerator>();
-        _display = display;
+        _effects = effects;
         _handledInferenceError = null;
     }
 
@@ -26,7 +27,7 @@ public sealed class PresentationPipeline : MonoBehaviour
     {
         ReleaseFrames();
         _generator = null;
-        _display = null;
+        _effects = null;
     }
 
     internal void Enqueue(Texture source)
@@ -61,7 +62,7 @@ public sealed class PresentationPipeline : MonoBehaviour
     {
         _generator?.Reset();
         ReleaseFrames();
-        _display?.Clear();
+        if (_effects != null) _effects.ResetSubject();
     }
 
     bool HandleInferenceError()
@@ -85,13 +86,13 @@ public sealed class PresentationPipeline : MonoBehaviour
     void TryPresentSubmittedFrame()
     {
         // OutputVersion advances when the package queues the matching output blit.
-        // Compositing afterwards is ordered behind that blit on Unity's graphics
+        // Processing it afterwards is ordered behind that blit on Unity's graphics
         // stream, so no CPU/GPU stall is needed here.
         if (_submittedFrame == null ||
             _generator.OutputVersion == _submittedOutputVersion)
             return;
 
-        _display.Present(_submittedFrame, _generator.Output);
+        _effects.Present(_submittedFrame, _generator.Output);
         ReleaseFrame(ref _submittedFrame);
     }
 
@@ -101,6 +102,7 @@ public sealed class PresentationPipeline : MonoBehaviour
             !_generator.Process(_pendingFrame))
             return;
 
+        _effects.Prepare(_pendingFrame);
         _submittedOutputVersion = _generator.OutputVersion;
         (_submittedFrame, _pendingFrame) = (_pendingFrame, null);
     }

@@ -1,0 +1,13 @@
+fileFormatVersion: 2
+guid: d425577d442e2427d921bed64e0e4a48
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - _effectShader: {fileID: 4800000, guid: c67677755be184b88ab9508aa9537557, type: 3}
+  - _distanceFieldShader: {fileID: 4800000, guid: e4c50675aead74e2fa151438abc24a2e, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
