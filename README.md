@@ -1,0 +1,31 @@
+# Exmod
+
+Exmod cuts live camera or MP4 footage into animated, three-color prints.
+Open `Assets/Main.unity` in Unity 6000.7 on macOS with Metal and enter
+Play Mode. The scene uses [RVM](https://github.com/keijiro/unity-rvm-coreml)
+for matting and [MoveNet](https://github.com/keijiro/unity-movenet-coreml)
+for single-person framing and wrist tracking.
+
+## Playing the set
+
+- Click the picture to show or hide the two selectors.
+- The first selector lists cameras and MP4 files under `Assets/StreamingAssets`.
+  Add clips before starting playback. The selected source is remembered.
+- The second selector starts on **Shuffle**. Pick a named print to repeat it
+  with fresh motion and framing on each hit. Return to Shuffle to resume
+  automatic cuts.
+- In the **Output** object's Inspector, **Offbeat Chance** controls the
+  probability of a cut halfway through each beat. **Palette Chance** controls
+  the probability of changing the three inks on a cut.
+
+The silent clock runs at 120 BPM. Every quarter note fires. The default
+offbeat and palette probabilities are 35% and 32%. Rapid cuts and high
+contrast can produce flashing images.
+
+## Adding a print
+
+Write a fragment function in `Assets/Demo/Prints` and give it a named pass
+in `Assets/Demo/Exmod.shader`. The passes populate both the shuffle deck and
+the selector. Use the `Contours` pass tag with value `On` for prints that
+sample the signed distance field. Shared sampling and shape functions live
+in `Prints/Screen.hlsl`. The palette table lives in `BeatSequence.cs`.

@@ -14,14 +14,19 @@ public sealed class DemoView : MonoBehaviour
     PanelRenderer _panelRenderer;
     Image _compositeImage;
     DropdownField _sourceDropdown;
+    VisualElement _controls;
+    DropdownField _effectDropdown;
+    OutputDisplay _display;
+    bool _showControls;
     Texture _compositeTexture;
     int _uiVersion = -1;
     int _selectedSourceIndex = -1;
 
     internal event Action<int> SourceSelectionChanged;
 
-    internal void Initialize()
+    internal void Initialize(OutputDisplay display)
     {
+        _display = display;
         _uiVersion = -1;
         _panelRenderer = GetComponent<PanelRenderer>();
 
@@ -41,6 +46,8 @@ public sealed class DemoView : MonoBehaviour
         if (_panelRenderer != null)
             _panelRenderer.UnregisterUIReloadCallback(OnUIReload);
         _panelRenderer = null;
+        _display = null;
+        _compositeTexture = null;
         UnbindUI();
     }
 
@@ -68,6 +75,9 @@ public sealed class DemoView : MonoBehaviour
 
     internal void SetImage(Texture composite)
     {
+        if (_controls != null && _compositeTexture != composite)
+            _controls.style.display = _showControls || composite == null ?
+                DisplayStyle.Flex : DisplayStyle.None;
         _compositeTexture = composite;
         if (_compositeImage == null) return;
         _compositeImage.image = composite;
@@ -85,6 +95,19 @@ public sealed class DemoView : MonoBehaviour
         _compositeImage = root.Q<Image>("compositeImage");
         _sourceDropdown = root.Q<DropdownField>("sourceDropdown");
 
+        _controls = root.Q("controls");
+        _effectDropdown = root.Q<DropdownField>("effectDropdown");
+        var effects = new List<string> { "Shuffle  ·  120 BPM" };
+        for (var i = 0; i < _display.EffectCount; i++)
+            effects.Add($"{i + 1:00}  ·  {_display.EffectName(i)}");
+        _effectDropdown.choices = effects;
+        _effectDropdown.SetValueWithoutNotify(effects[_display.SelectedEffect + 1]);
+        _effectDropdown.RegisterValueChangedCallback(OnEffectChanged);
+        _controls.style.display = _showControls || _compositeTexture == null ?
+            DisplayStyle.Flex : DisplayStyle.None;
+
+        _compositeImage.pickingMode = PickingMode.Position;
+        _compositeImage.RegisterCallback<ClickEvent>(OnImageClick);
         _compositeImage.scaleMode = ScaleMode.ScaleToFit;
         BindSourceDropdown();
         SetImage(_compositeTexture);
@@ -94,6 +117,11 @@ public sealed class DemoView : MonoBehaviour
     {
         if (_sourceDropdown != null)
             _sourceDropdown.UnregisterValueChangedCallback(OnSourceDropdownChanged);
+        if (_effectDropdown != null)
+            _effectDropdown.UnregisterValueChangedCallback(OnEffectChanged);
+        _compositeImage?.UnregisterCallback<ClickEvent>(OnImageClick);
+        _controls = null;
+        _effectDropdown = null;
         _sourceDropdown = null;
         _compositeImage = null;
     }
@@ -108,6 +136,15 @@ public sealed class DemoView : MonoBehaviour
         SetSelectedSource(_selectedSourceIndex);
         _sourceDropdown.RegisterValueChangedCallback(OnSourceDropdownChanged);
     }
+
+    void OnImageClick(ClickEvent evt)
+    {
+        _showControls = _controls.style.display.value == DisplayStyle.None;
+        _controls.style.display = _showControls ? DisplayStyle.Flex : DisplayStyle.None;
+    }
+
+    void OnEffectChanged(ChangeEvent<string> change) =>
+        _display.SelectedEffect = _effectDropdown.index - 1;
 
     void OnSourceDropdownChanged(ChangeEvent<string> change)
     {

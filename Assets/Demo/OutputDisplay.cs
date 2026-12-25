@@ -1,100 +1,129 @@
+using System;
+using MoveNet.CoreML;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Rvm.Demo {
 
 public sealed class OutputDisplay : MonoBehaviour
 {
-    static readonly Color BackgroundTint = new(0.1f, 0.55f, 0.85f, 0.65f);
+    [field:SerializeField, Range(0, 1)]
+    public float OffbeatChance { get; set; } = 0.35f;
+
+    [field:SerializeField, Range(0, 1)]
+    public float PaletteChance { get; set; } = 0.32f;
 
     [SerializeField, HideInInspector] Shader _compositeShader = null;
-    [SerializeField, HideInInspector] Shader _preprocessShader = null;
+    [SerializeField, HideInInspector] Shader _contourShader = null;
 
-    Material _compositeMaterial;
-    Material _preprocessMaterial;
-    RenderTexture _colorTexture;
+    Material _material;
+    ContourField _contours;
+    bool[] _needsContours;
+    readonly PictureHistory _history = new();
+    RenderTexture _picture;
     RenderTexture _compositeTexture;
+    PortraitFraming _framing;
+    BeatSequence _sequence;
+    double _epoch;
+
+    internal int SelectedEffect { get; set; } = -1;
+    internal int EffectCount => _material.passCount;
+    internal string EffectName(int index) => _material.GetPassName(index);
 
     internal Texture CompositeTexture => _compositeTexture;
 
     internal void Initialize()
     {
-        _compositeMaterial = new Material(_compositeShader);
-        _compositeMaterial.SetColor("_Tint", BackgroundTint);
-        _preprocessMaterial = new Material(_preprocessShader);
+        _material = new Material(_compositeShader);
+        _sequence = new BeatSequence(_material.passCount);
+        _epoch = double.NaN;
+        _contours = new ContourField(_contourShader);
+        _needsContours = new bool[_material.passCount];
+        var tag = new ShaderTagId("Contours");
+        for (var i = 0; i < _needsContours.Length; i++)
+            _needsContours[i] = _compositeShader.FindPassTagValue(i, tag).name == "On";
     }
 
-    // Composites a source frame with the matte inferred from that same frame.
-    internal void Present(Texture source, Texture matte)
+    internal void Observe(ReadOnlySpan<Keypoint> pose, Vector2 scale) =>
+        _framing.Observe(pose, scale, Time.unscaledTimeAsDouble);
+
+    internal void Present(RenderTexture picture)
     {
-        var (width, height) = (matte.width, matte.height);
-        EnsureTextures(width, height);
+        _picture = picture;
+        _contours.Invalidate();
+        _history.Record(picture, _material, Time.unscaledTimeAsDouble);
+        if (double.IsNaN(_epoch)) _epoch = Time.unscaledTimeAsDouble;
+        if (_compositeTexture != null && _compositeTexture.width == picture.width &&
+            _compositeTexture.height == picture.height) return;
 
-        _preprocessMaterial.SetVector(
-            "_SourceSize",
-            new Vector4(source.width, source.height, 0, 0)
-        );
-        _preprocessMaterial.SetFloat("_TargetAspect", (float)width / height);
-        Graphics.Blit(source, _colorTexture, _preprocessMaterial, 0);
-
-        _compositeMaterial.SetTexture("_ColorTex", _colorTexture);
-        Graphics.Blit(matte, _compositeTexture, _compositeMaterial, 0);
+        ReleaseTexture();
+        _compositeTexture = new RenderTexture(
+            picture.width, picture.height, 0,
+            RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB
+        )
+        {
+            name = "Exmod",
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp
+        };
+        _compositeTexture.Create();
     }
 
-    internal void Clear()
+    // Repaint between inferences so the motion clock runs at display rate.
+    internal void Render()
     {
+        if (_picture == null) return;
+        var now = Time.unscaledTimeAsDouble;
+        var time = now - _epoch;
+        _sequence.Advance(time, OffbeatChance, PaletteChance);
+        var (ink, accent, paper) = _sequence.Colors;
+        _material.SetColor("_Ink", ink);
+        _material.SetColor("_Accent", accent);
+        _material.SetColor("_Paper", paper);
+        _material.SetVector("_Crop", _framing.Crop(_sequence, now));
+        _material.SetVector("_Focus", _framing.Focus(now));
+        _material.SetVector("_Hands", _framing.Hands(now));
+        _material.SetVector("_Variation", _sequence.Variation);
+        _material.SetFloat("_Decay", _sequence.Decay);
+        _material.SetFloat("_Clock", (float)time);
+        var pass = SelectedEffect < 0 ? _sequence.Pass : SelectedEffect;
+        if (_needsContours[pass])
+            _material.SetTexture("_Distance", _contours.Get(_picture));
+        Graphics.Blit(_picture, _compositeTexture, _material, pass);
+    }
+
+    internal void Clear(bool loop)
+    {
+        // Preserve the last picture across the decoder seek. A black
+        // frame at the loop point reads as an extra, off-tempo cut.
+        _history.Clear();
+        if (loop) return;
+        _picture = null;
+        _framing = new PortraitFraming();
         if (_compositeTexture == null) return;
         var previous = RenderTexture.active;
         RenderTexture.active = _compositeTexture;
-        GL.Clear(false, true, Color.clear);
+        GL.Clear(false, true, Color.black);
         RenderTexture.active = previous;
     }
 
     internal void Release()
     {
-        ReleaseTexture(ref _colorTexture);
-        ReleaseTexture(ref _compositeTexture);
-        Destroy(_compositeMaterial);
-        Destroy(_preprocessMaterial);
-        _compositeMaterial = null;
-        _preprocessMaterial = null;
+        _picture = null;
+        ReleaseTexture();
+        _history.Release();
+        _contours.Release();
+        Destroy(_material);
+        _material = null;
     }
 
-    void EnsureTextures(int width, int height)
+    void ReleaseTexture()
     {
-        if (_compositeTexture != null && _compositeTexture.width == width &&
-            _compositeTexture.height == height)
-            return;
-
-        ReleaseTexture(ref _colorTexture);
-        ReleaseTexture(ref _compositeTexture);
-        _colorTexture = CreateTexture(width, height, "RVM Presented Color");
-        _compositeTexture = CreateTexture(width, height, "RVM Tinted Composite");
-    }
-
-    static RenderTexture CreateTexture(int width, int height, string name)
-    {
-        var texture = new RenderTexture(
-            width,
-            height,
-            0,
-            RenderTextureFormat.ARGB32,
-            RenderTextureReadWrite.sRGB
-        )
-        {
-            name = name,
-            filterMode = FilterMode.Bilinear,
-            wrapMode = TextureWrapMode.Clamp
-        };
-        texture.Create();
-        return texture;
-    }
-
-    static void ReleaseTexture(ref RenderTexture texture)
-    {
-        if (texture == null) return;
-        texture.Release();
-        Destroy(texture);
-        texture = null;
+        if (_compositeTexture == null) return;
+        if (RenderTexture.active == _compositeTexture) RenderTexture.active = null;
+        _compositeTexture.Release();
+        Destroy(_compositeTexture);
+        _compositeTexture = null;
     }
 }
 

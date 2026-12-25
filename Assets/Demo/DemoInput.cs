@@ -55,7 +55,7 @@ public sealed class DemoInput : MonoBehaviour
     int _sourceGeneration;
     bool _videoFrameReady;
 
-    internal event Action SynchronizationResetRequested;
+    internal event Action<bool> SynchronizationResetRequested;
 
     internal IReadOnlyList<string> SourceNames => _sourceNames;
     internal int SelectedSourceIndex => _selectedSourceIndex;
@@ -185,7 +185,7 @@ public sealed class DemoInput : MonoBehaviour
         var generation = ++_sourceGeneration;
         StopCurrentSource();
 
-        SynchronizationResetRequested?.Invoke();
+        SynchronizationResetRequested?.Invoke(false);
         _currentSourceIndex = index;
 
         var source = _sources[index];
@@ -302,7 +302,7 @@ public sealed class DemoInput : MonoBehaviour
     {
         _videoPlayer.Pause();
         _videoFrameReady = false;
-        SynchronizationResetRequested?.Invoke();
+        SynchronizationResetRequested?.Invoke(true);
         _videoPlayer.frame = 0;
         yield return null;
         if (generation != _sourceGeneration) yield break;
@@ -388,7 +388,7 @@ public sealed class DemoInput : MonoBehaviour
 
     void SetSourceError(string message)
     {
-        SynchronizationResetRequested?.Invoke();
+        SynchronizationResetRequested?.Invoke(false);
         Debug.LogError(message, this);
     }
 }

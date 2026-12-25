@@ -1,71 +1,110 @@
+using MoveNet.CoreML;
 using Rvm.CoreML;
 using UnityEngine;
 
 namespace Rvm.Demo {
 
-// Runs inference in lock-step with presentation: a frame is shown only once its own
-// matte is ready, and frames arriving in the meantime collapse into the latest one.
-[RequireComponent(typeof(MatteGenerator))]
+[RequireComponent(typeof(MatteGenerator), typeof(PoseDetector))]
 public sealed class PresentationPipeline : MonoBehaviour
 {
     MatteGenerator _generator;
+    PoseDetector _detector;
     OutputDisplay _display;
-    RenderTexture _pendingFrame;
-    RenderTexture _submittedFrame;
-    ulong _submittedOutputVersion;
+    Texture _pendingFrame;
+    Vector2Int _size;
+    Vector2 _poseScale;
+    ulong _outputVersion;
+    bool _awaitingMatte;
+    ulong _poseVersion;
+    bool _awaitingPose;
     string _handledInferenceError;
+    string _handledPoseError;
 
     internal void Initialize(OutputDisplay display)
     {
         _generator = GetComponent<MatteGenerator>();
+        _detector = GetComponent<PoseDetector>();
         _display = display;
         _handledInferenceError = null;
+        _handledPoseError = null;
+        ResetSynchronization();
     }
 
     internal void Release()
     {
-        ReleaseFrames();
+        _pendingFrame = null;
         _generator = null;
+        _detector = null;
         _display = null;
     }
 
+    // Camera and decoder surfaces already hold the latest frame. Process
+    // snapshots it into RVM's own locked texture on a successful submission.
     internal void Enqueue(Texture source)
     {
-        var previous = _pendingFrame != null ? _pendingFrame : _submittedFrame;
-        if (previous != null &&
-            (previous.width != source.width || previous.height != source.height))
-            ResetSynchronization();
-
-        // The source textures are mutable camera/video surfaces. A private copy
-        // gives presentation and RVM the exact same frame even when the source
-        // advances asynchronously.
-        if (_pendingFrame == null)
-            _pendingFrame = RenderTexture.GetTemporary(
-                source.width,
-                source.height,
-                0,
-                RenderTextureFormat.ARGB32,
-                RenderTextureReadWrite.sRGB
-            );
-        Graphics.Blit(source, _pendingFrame);
+        var size = new Vector2Int(source.width, source.height);
+        if (_size != default && _size != size) ResetSynchronization();
+        _size = size;
+        _pendingFrame = source;
     }
 
     internal void Tick()
     {
         if (HandleInferenceError()) return;
-        TryPresentSubmittedFrame();
-        TrySubmitPendingFrame();
+
+        // RVM writes the matching RGB and alpha into one RGBA texture.
+        // Don't advance the tracking points ahead of the visible picture.
+        if (_awaitingMatte && _generator.OutputVersion != _outputVersion)
+        {
+            _awaitingMatte = false;
+            _display.Present(_generator.Output);
+        }
+        if (!_awaitingMatte && _awaitingPose && _detector.OutputVersion != _poseVersion)
+        {
+            _display.Observe(_detector.Keypoints, _poseScale);
+            _awaitingPose = false;
+        }
+
+        if (_pendingFrame != null && _generator.Process(_pendingFrame))
+        {
+            _outputVersion = _generator.OutputVersion;
+            _awaitingMatte = true;
+
+            // Run both models from the same source in parallel. MoveNet
+            // reports original UVs, whereas RVM center-crops to 16:9.
+            if (_detector.Process(_pendingFrame))
+            {
+                var ratio = (float)_size.x / _size.y * (9f / 16);
+                _poseScale = new Vector2(Mathf.Max(1, ratio), Mathf.Max(1, 1 / ratio));
+                _poseVersion = _detector.OutputVersion;
+                _awaitingPose = true;
+            }
+            _pendingFrame = null;
+        }
+
+        _display.Render();
     }
 
-    internal void ResetSynchronization()
+    internal void ResetSynchronization(bool loop = false)
     {
-        _generator?.Reset();
-        ReleaseFrames();
-        _display?.Clear();
+        _generator.Reset();
+        _detector.ResetTracking();
+        _pendingFrame = null;
+        _awaitingPose = false;
+        _awaitingMatte = false;
+        _size = default;
+        _display.Clear(loop);
     }
 
     bool HandleInferenceError()
     {
+        if (_detector.LastError != _handledPoseError)
+        {
+            _handledPoseError = _detector.LastError;
+            if (!string.IsNullOrEmpty(_handledPoseError))
+                Debug.LogWarning($"Using full framing: {_handledPoseError}", this);
+        }
+
         var error = _generator.LastError;
         if (string.IsNullOrEmpty(error))
         {
@@ -76,46 +115,8 @@ public sealed class PresentationPipeline : MonoBehaviour
 
         _handledInferenceError = error;
         Debug.LogError($"RVM inference failed: {error}", this);
-        if (_submittedFrame == null) return false;
-
         ResetSynchronization();
         return true;
-    }
-
-    void TryPresentSubmittedFrame()
-    {
-        // OutputVersion advances when the package queues the matching output blit.
-        // Compositing afterwards is ordered behind that blit on Unity's graphics
-        // stream, so no CPU/GPU stall is needed here.
-        if (_submittedFrame == null ||
-            _generator.OutputVersion == _submittedOutputVersion)
-            return;
-
-        _display.Present(_submittedFrame, _generator.Output);
-        ReleaseFrame(ref _submittedFrame);
-    }
-
-    void TrySubmitPendingFrame()
-    {
-        if (_submittedFrame != null || _pendingFrame == null ||
-            !_generator.Process(_pendingFrame))
-            return;
-
-        _submittedOutputVersion = _generator.OutputVersion;
-        (_submittedFrame, _pendingFrame) = (_pendingFrame, null);
-    }
-
-    void ReleaseFrames()
-    {
-        ReleaseFrame(ref _pendingFrame);
-        ReleaseFrame(ref _submittedFrame);
-    }
-
-    static void ReleaseFrame(ref RenderTexture frame)
-    {
-        if (frame == null) return;
-        RenderTexture.ReleaseTemporary(frame);
-        frame = null;
     }
 }
 

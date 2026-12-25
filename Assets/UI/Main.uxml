@@ -2,9 +2,15 @@
     <ui:Style src="Main.uss" />
     <ui:VisualElement name="root" class="screen">
         <ui:Image name="compositeImage" class="composite-image" />
-        <ui:VisualElement class="source-control">
-            <ui:DropdownField name="sourceDropdown" class="select-dropdown" />
-            <ui:Label text="▾" picking-mode="Ignore" class="select-icon" />
+        <ui:VisualElement name="controls" class="controls">
+            <ui:VisualElement class="source-control">
+                <ui:DropdownField name="sourceDropdown" class="select-dropdown" />
+                <ui:Label text="▾" picking-mode="Ignore" class="select-icon" />
+            </ui:VisualElement>
+            <ui:VisualElement class="source-control">
+                <ui:DropdownField name="effectDropdown" class="select-dropdown" />
+                <ui:Label text="▾" picking-mode="Ignore" class="select-icon" />
+            </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

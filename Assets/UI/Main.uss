@@ -26,9 +26,13 @@
     bottom: 0;
 }
 
-.source-control {
+.controls {
     width: 420px;
     max-width: 100%;
+    row-gap: 6px;
+}
+
+.source-control {
     height: 40px;
 }
 

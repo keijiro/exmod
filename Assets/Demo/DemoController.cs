@@ -19,7 +19,7 @@ public sealed class DemoController : MonoBehaviour
         _source.SynchronizationResetRequested += OnSynchronizationResetRequested;
 
         _view.SourceSelectionChanged += OnSourceSelectionChanged;
-        _view.Initialize();
+        _view.Initialize(_display);
 
         StartCoroutine(InitializeSource());
     }
@@ -75,8 +75,8 @@ public sealed class DemoController : MonoBehaviour
         _view.SetSelectedSource(_source.SelectedSourceIndex);
     }
 
-    void OnSynchronizationResetRequested() =>
-        _presentation.ResetSynchronization();
+    void OnSynchronizationResetRequested(bool loop) =>
+        _presentation.ResetSynchronization(loop);
 }
 
 } // namespace Rvm.Demo

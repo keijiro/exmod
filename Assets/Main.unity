@@ -233,6 +233,7 @@ GameObject:
   - component: {fileID: 1214379907}
   - component: {fileID: 1214379906}
   - component: {fileID: 1214379905}
+  - component: {fileID: 1214379908}
   m_Layer: 0
   m_Name: Inference
   m_TagString: Untagged
@@ -284,6 +285,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1360819827}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1214379908
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1214379904}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 812928545cf0146d1a20f94e801d6a87, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: MoveNet.CoreML::MoveNet.CoreML.PoseDetector
+  <Input>k__BackingField: {fileID: 0}
+  <TrackPose>k__BackingField: 1
+  <Model>k__BackingField: 1
+  <ComputeUnits>k__BackingField: 0
 --- !u!1 &1319997170
 GameObject:
   m_ObjectHideFlags: 0
@@ -313,8 +330,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c0e4058f02114efeb26a40223fac2d7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Rvm.Demo::Rvm.Demo.OutputDisplay
+  <OffbeatChance>k__BackingField: 0.35
+  <PaletteChance>k__BackingField: 0.32
   _compositeShader: {fileID: 4800000, guid: 090c9f1039de24c72abf4015296451f6, type: 3}
-  _preprocessShader: {fileID: 4800000, guid: a893605a8835f42bcb03057f06bf6899, type: 3}
+  _contourShader: {fileID: 4800000, guid: 56cf6a7583dff44148f3d8e6da498f4d, type: 3}
 --- !u!4 &1319997172
 Transform:
   m_ObjectHideFlags: 0
