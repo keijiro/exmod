@@ -96,34 +96,34 @@ drawing size contributes to the rougher outlines in the Astra screenshots.
 
 ## What changed during the runs
 
-Times are in Japan Standard Time (UTC+9). The milestones come from the
-session logs.
+Times are minutes from the start of each run, accurate to about a minute.
+The milestones come from the session logs.
 
 ### Claude Opus 5.6
 
-| Time | Milestone |
-| --- | --- |
-| 14:30–14:31 | Inspected the RVM demo and loaded the Unity style and workflow skills. |
-| 14:31–14:38 | Planned the design in a single response of 45,803 output tokens. |
-| 14:38–14:43 | Added MoveNet and the Anton typeface, then wrote the C# code, the shared shader library and the effects. |
-| 14:44–14:46 | Compiled all 43 effect passes and fixed the shader warnings. |
-| 14:47–14:48 | Captured contact sheets of every effect. They exposed shadow streaks, muddy gradients, breaks in the mask at thin limbs and a pose that lagged behind the silhouette. |
-| 14:49–14:50 | Fixed the mask, the pose delay and the colors. Checked the effects with a second video. |
-| 14:51–14:56 | Made final adjustments, measured the performance and fixed two console warnings. |
+| Minutes | Milestone |
+| ---: | --- |
+| 0–1 | Inspected the RVM demo and loaded the Unity style and workflow skills. |
+| 1–8 | Planned the design in a single response of 45,803 output tokens. |
+| 8–13 | Added MoveNet and the Anton typeface, then wrote the C# code, the shared shader library and the effects. |
+| 14–16 | Compiled all 43 effect passes and fixed the shader warnings. |
+| 17–18 | Captured contact sheets of every effect. They exposed shadow streaks, muddy gradients, breaks in the mask at thin limbs and a pose that lagged behind the silhouette. |
+| 19–20 | Fixed the mask, the pose delay and the colors. Checked the effects with a second video. |
+| 21–26 | Made final adjustments, measured the performance and fixed two console warnings. |
 
 Three short requests followed: documentation, a fix for an effect missing
 from the first cycle, and the commits. The recorded version includes them.
 
 ### GPT-6.3 Astra
 
-| Time | Milestone |
-| --- | --- |
-| 16:16–16:19 | Inspected the RVM demo, added MoveNet and implemented the beat clock. |
-| 16:21 | Compiled the first six effects, including all three examples in the brief. |
-| 16:22–16:28 | Tested a close-up and a full-body dance clip. Adjusted lettering and framing. Panels, contours and trails brought the count to 38. |
-| 16:30–16:36 | Added the effect selector, 3D forms, typography, print textures and wrist-driven graphics, reaching 72 effects. |
-| 16:37–16:39 | Switched from MoveNet Lightning to Thunder after losing wrists in the dance clip. Ran pose estimation and matting in parallel. |
-| 16:40–16:46 | Reached 80 effects, checked all shader passes and built the macOS app. |
+| Minutes | Milestone |
+| ---: | --- |
+| 0–3 | Inspected the RVM demo, added MoveNet and implemented the beat clock. |
+| 5 | Compiled the first six effects, including all three examples in the brief. |
+| 6–12 | Tested a close-up and a full-body dance clip. Adjusted lettering and framing. Panels, contours and trails brought the count to 38. |
+| 14–20 | Added the effect selector, 3D forms, typography, print textures and wrist-driven graphics, reaching 72 effects. |
+| 21–23 | Switched from MoveNet Lightning to Thunder after losing wrists in the dance clip. Ran pose estimation and matting in parallel. |
+| 24–30 | Reached 80 effects, checked all shader passes and built the macOS app. |
 
 ## What the sessions verified
 
@@ -147,8 +147,6 @@ performance for every effect.
 
 | Measure | Claude Opus 5.6 | GPT-6.3 Astra |
 | --- | ---: | ---: |
-| Start (JST) | 14:30:55 | 16:16:31 |
-| Finish (JST) | 14:56:29 | 16:46:37 |
 | Working time | 25m 33.573s | 30m 06.034s |
 | Model responses | 32 | 148 |
 | Tool calls by the model | 66 | 147 |
