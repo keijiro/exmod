@@ -330,6 +330,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c0e4058f02114efeb26a40223fac2d7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Rvm.Demo::Rvm.Demo.OutputDisplay
+  <DrumVolume>k__BackingField: 0.6
   <OffbeatChance>k__BackingField: 0.35
   <PaletteChance>k__BackingField: 0.32
   _compositeShader: {fileID: 4800000, guid: 090c9f1039de24c72abf4015296451f6, type: 3}
@@ -411,6 +412,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1411473419}
   - component: {fileID: 1411473418}
+  - component: {fileID: 1411473417}
   - component: {fileID: 1411473416}
   m_Layer: 0
   m_Name: Main Camera
@@ -419,6 +421,14 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!81 &1411473417
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1411473415}
+  m_Enabled: 1
 --- !u!114 &1411473416
 MonoBehaviour:
   m_ObjectHideFlags: 0

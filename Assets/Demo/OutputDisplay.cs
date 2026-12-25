@@ -8,6 +8,9 @@ namespace Rvm.Demo {
 public sealed class OutputDisplay : MonoBehaviour
 {
     [field:SerializeField, Range(0, 1)]
+    public float DrumVolume { get; set; } = 0.6f;
+
+    [field:SerializeField, Range(0, 1)]
     public float OffbeatChance { get; set; } = 0.35f;
 
     [field:SerializeField, Range(0, 1)]
@@ -24,19 +27,18 @@ public sealed class OutputDisplay : MonoBehaviour
     RenderTexture _compositeTexture;
     PortraitFraming _framing;
     BeatSequence _sequence;
-    double _epoch;
+    DrumMachine _drums;
 
     internal int SelectedEffect { get; set; } = -1;
     internal int EffectCount => _material.passCount;
     internal string EffectName(int index) => _material.GetPassName(index);
 
-    internal Texture CompositeTexture => _compositeTexture;
+    internal Texture CompositeTexture => _sequence.Pass < 0 ? null : _compositeTexture;
 
     internal void Initialize()
     {
         _material = new Material(_compositeShader);
         _sequence = new BeatSequence(_material.passCount);
-        _epoch = double.NaN;
         _contours = new ContourField(_contourShader);
         _needsContours = new bool[_material.passCount];
         var tag = new ShaderTagId("Contours");
@@ -49,10 +51,10 @@ public sealed class OutputDisplay : MonoBehaviour
 
     internal void Present(RenderTexture picture)
     {
+        _drums ??= new DrumMachine(gameObject);
         _picture = picture;
         _contours.Invalidate();
         _history.Record(picture, _material, Time.unscaledTimeAsDouble);
-        if (double.IsNaN(_epoch)) _epoch = Time.unscaledTimeAsDouble;
         if (_compositeTexture != null && _compositeTexture.width == picture.width &&
             _compositeTexture.height == picture.height) return;
 
@@ -72,10 +74,13 @@ public sealed class OutputDisplay : MonoBehaviour
     // Repaint between inferences so the motion clock runs at display rate.
     internal void Render()
     {
-        if (_picture == null) return;
+        // Start on the first picture and keep scheduling through source
+        // changes and decoder seeks, even while the screen is blank.
+        if (_drums == null) return;
+        var (time, offbeat) = _drums.Advance(OffbeatChance, DrumVolume);
+        if (_picture == null || time < 0) return;
         var now = Time.unscaledTimeAsDouble;
-        var time = now - _epoch;
-        _sequence.Advance(time, OffbeatChance, PaletteChance);
+        _sequence.Advance(time, offbeat, PaletteChance);
         var (ink, accent, paper) = _sequence.Colors;
         _material.SetColor("_Ink", ink);
         _material.SetColor("_Accent", accent);
@@ -109,6 +114,8 @@ public sealed class OutputDisplay : MonoBehaviour
 
     internal void Release()
     {
+        _drums?.Release();
+        _drums = null;
         _picture = null;
         ReleaseTexture();
         _history.Release();

@@ -14,13 +14,17 @@ for single-person framing and wrist tracking.
 - The second selector starts on **Shuffle**. Pick a named print to repeat it
   with fresh motion and framing on each hit. Return to Shuffle to resume
   automatic cuts.
-- In the **Output** object's Inspector, **Offbeat Chance** controls the
-  probability of a cut halfway through each beat. **Palette Chance** controls
-  the probability of changing the three inks on a cut.
+- In the **Output** object's Inspector, set **Drum Volume** to zero for
+  silent playback. **Offbeat Chance** sets the probability of an extra
+  hit (35% by default). **Palette Chance** sets the probability of changing
+  the three inks on a cut (32% by default).
 
-The silent clock runs at 120 BPM. Every quarter note fires. The default
-offbeat and palette probabilities are 35% and 32%. Rapid cuts and high
-contrast can produce flashing images.
+The synth drums start with the first picture at 120 BPM. The kick plays
+on every quarter note, with a snare on beats two and four. Halfway through
+each beat, an extra kick or snare can join the open hi-hat. Each kick or
+snare triggers a cut. Hi-hats alone leave the current print on screen.
+
+Rapid cuts and high contrast can produce flashing images.
 
 ## Adding a print
 

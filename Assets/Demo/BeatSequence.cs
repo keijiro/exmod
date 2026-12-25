@@ -3,16 +3,12 @@ using UnityEngine;
 
 namespace Rvm.Demo {
 
-// All times are relative to the first picture. A video loop is a new inference
-// stream but shouldn't restart the music or draw a new deck.
 sealed class BeatSequence
 {
-    const double Eighth = 60.0 / 120 / 2;
     readonly System.Random _random = new();
     readonly int[] _deck;
     int _remaining;
-    double _next;
-    double _start;
+    double _start = -1;
     int _palette = -1;
 
     public int Pass { get; private set; } = -1;
@@ -28,24 +24,14 @@ sealed class BeatSequence
         for (var i = 0; i < passCount; i++) _deck[i] = i;
     }
 
-    public void Advance(double time, float offbeatChance, float paletteChance)
+    public void Advance(double time, bool offbeat, float paletteChance)
     {
-        if (time >= _next)
+        // An extra drum hit splits the motion into two equal envelopes.
+        var duration = DrumMachine.Quarter / (offbeat ? 2 : 1);
+        var start = Math.Floor(time / duration) * duration;
+        if (start != _start)
         {
-            // Decide the upbeat in advance so even the shortest hit has time
-            // to settle. Skip missed bars after a stall without drifting.
-            var downbeat = Math.Floor(time / (2 * Eighth)) * (2 * Eighth);
-            if (_next <= downbeat)
-            {
-                _start = downbeat;
-                _next = downbeat + (_random.NextDouble() < offbeatChance ? 1 : 2) * Eighth;
-            }
-            if (time >= _next)
-            {
-                _start = _next;
-                _next += Eighth;
-            }
-
+            _start = start;
             Pass = Draw();
             if (_palette < 0) _palette = _random.Next(Palettes.Length);
             else if (_random.NextDouble() < paletteChance)
@@ -57,7 +43,7 @@ sealed class BeatSequence
             Scale = Range(0, 1);
         }
 
-        var phase = (float)((time - _start) / (_next - _start));
+        var phase = (float)((time - _start) / duration);
         var tail = Mathf.Exp(-6);
         Decay = (Mathf.Exp(-6 * phase) - tail) / (1 - tail);
     }
