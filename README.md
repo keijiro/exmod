@@ -1,11 +1,15 @@
-# Exmod · One brief, two coding agents
+# Exmod
+
+**Expired Modernity: stock visual effects, mass-produced by coding agents**
 
 25 December 2026 · Unity 6000.7 on macOS
 
-Exmod turns a camera or video feed of a person into graphic effects that cut
-on the beat. Two coding agents built it separately from nearly the same
-brief, starting from a demo that only composited the output of Robust Video
-Matting (RVM). This report brings their results together.
+Exmod turns a camera or video feed of a person into the halftones, stripes
+and slices of a familiar kind of motion graphics, cut on the beat. The brief
+asked for as many variations as possible. Two coding agents took nearly the
+same brief and built it separately, starting from a demo that only composited
+the output of Robust Video Matting (RVM). This report brings their results
+together.
 
 | | Claude Opus 5.6 | GPT-6.3 Astra |
 | --- | ---: | ---: |
