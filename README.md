@@ -19,19 +19,19 @@ asked for as many variations as possible. Three coding agents took nearly the
 same brief and built it separately, starting from a demo that only composited
 the output of Robust Video Matting (RVM). This report compares the results.
 
-| | Claude Opus 5.6 | Claude Sonnet 5.6 | GPT-6.3 Astra |
+| | Claude Sonnet 5.6 | Claude Opus 5.6 | GPT-6.3 Astra |
 | --- | ---: | ---: | ---: |
-| Agent | Claude Code, xhigh effort | Claude Code, max effort | Codex, Persistent mode |
-| Working time | 25m 34s | 35m 24s | 30m 06s |
-| Effects | 43 | 35 | 80 |
-| Three-color palettes | 14 | 8 | 12 |
-| Input + output tokens | 6,630,381 | 20,043,274 | 20,793,575 |
-| Estimated API cost | $7.99 | $7.78 | $12.10 |
-| Code | [`opus-5-6`](https://github.com/keijiro/exmod/tree/opus-5-6) | [`sonnet-5-6`](https://github.com/keijiro/exmod/tree/sonnet-5-6) | [`6-3-astra`](https://github.com/keijiro/exmod/tree/6-3-astra) |
+| Agent | Claude Code, max effort | Claude Code, xhigh effort | Codex, Persistent mode |
+| Working time | 35m 24s | 25m 34s | 30m 06s |
+| Effects | 35 | 43 | 80 |
+| Three-color palettes | 8 | 14 | 12 |
+| Input + output tokens | 20,043,274 | 6,630,381 | 20,793,575 |
+| Estimated API cost | $7.78 | $7.99 | $12.10 |
+| Code | [`sonnet-5-6`](https://github.com/keijiro/exmod/tree/sonnet-5-6) | [`opus-5-6`](https://github.com/keijiro/exmod/tree/opus-5-6) | [`6-3-astra`](https://github.com/keijiro/exmod/tree/6-3-astra) |
 
 The figures cover the implementation only. **The runs did not have the same
 conditions.** Astra was told to keep improving the result until 30 minutes
-had passed. Opus and Sonnet were given no time limit and stopped when they
+had passed. Sonnet and Opus were given no time limit and stopped when they
 considered the work done. The effort levels also differ: Sonnet ran at max,
 one step above the xhigh of Opus.
 
@@ -46,11 +46,11 @@ one step above the xhigh of Opus.
 
 ## Findings
 
-| | Claude Opus 5.6 | Claude Sonnet 5.6 | GPT-6.3 Astra |
+| | Claude Sonnet 5.6 | Claude Opus 5.6 | GPT-6.3 Astra |
 | --- | ---: | ---: | ---: |
-| Cost per effect | $0.19 | $0.22 | $0.15 |
-| Effects per minute | 1.7 | 1.0 | 2.7 |
-| Output tokens per effect | 3,526 | 9,235 | 706 |
+| Cost per effect | $0.22 | $0.19 | $0.15 |
+| Effects per minute | 1.0 | 1.7 | 2.7 |
+| Output tokens per effect | 9,235 | 3,526 | 706 |
 
 - **Sonnet's lower price did not make it cheaper here.** Its rates are half
   those of Opus, but it used 2.1 times the output tokens and 3.2 times the
@@ -74,13 +74,13 @@ the differences may partly be chance.
 
 **Warning: the videos contain rapid cuts and flashing images.**
 
-### Claude Opus 5.6
-
-https://github.com/user-attachments/assets/01735274-f13b-44bb-a269-cac07750c5af
-
 ### Claude Sonnet 5.6
 
 https://github.com/user-attachments/assets/cae660d6-02ec-4b37-acbd-380163f0cf2d
+
+### Claude Opus 5.6
+
+https://github.com/user-attachments/assets/01735274-f13b-44bb-a269-cac07750c5af
 
 ### GPT-6.3 Astra
 
@@ -89,16 +89,16 @@ https://github.com/user-attachments/assets/f424a07c-76c5-4278-a2d9-1cd580efaa1b
 Each video is 15 seconds long, 1920 x 1080 at 60 fps and silent. The
 players above show H.264 copies compressed to fit GitHub's attachment limit.
 The repository holds H.265 versions in higher quality:
-[opus-5-6.mp4](Media/opus-5-6.mp4) ·
-[sonnet-5-6.mp4](Media/sonnet-5-6.mp4) · [6-3-astra.mp4](Media/6-3-astra.mp4).
+[sonnet-5-6.mp4](Media/sonnet-5-6.mp4) ·
+[opus-5-6.mp4](Media/opus-5-6.mp4) · [6-3-astra.mp4](Media/6-3-astra.mp4).
 
-They were recorded in the Editor from commits [`21ea1f5`](https://github.com/keijiro/exmod/commit/21ea1f5f88c71bd6d533944d1f71a4786b7cdbc4)
-(Opus), [`b65d1e7`](https://github.com/keijiro/exmod/commit/b65d1e74b6bf570728260627fbc8fd6d39d92c75) (Sonnet) and
+They were recorded in the Editor from commits [`b65d1e7`](https://github.com/keijiro/exmod/commit/b65d1e74b6bf570728260627fbc8fd6d39d92c75)
+(Sonnet), [`21ea1f5`](https://github.com/keijiro/exmod/commit/21ea1f5f88c71bd6d533944d1f71a4786b7cdbc4) (Opus) and
 [`85fc4a5`](https://github.com/keijiro/exmod/commit/85fc4a552302f3a930b69a8fd1344c45fd3f3d4d) (Astra), the state of the code at
 the end of each implementation. All use the same
 [source clip](https://videos.pexels.com/video-files/8929214/8929214-hd_1920_1080_30fps.mp4)
-and start from its first frames. The input selector, which the Opus and
-Sonnet versions always display, was hidden for the recording.
+and start from its first frames. The input selector, which the Sonnet and
+Opus versions always display, was hidden for the recording.
 
 ## Screenshots
 
@@ -106,16 +106,16 @@ Each row shows the same moment of the source clip. The effects and colors
 are drawn at random, so a row does not pair equivalent effects, and another
 recording would show different ones.
 
-| Time | Claude Opus 5.6 | Claude Sonnet 5.6 | GPT-6.3 Astra |
+| Time | Claude Sonnet 5.6 | Claude Opus 5.6 | GPT-6.3 Astra |
 | ---: | --- | --- | --- |
-| 0.6 s | ![Claude Opus 5.6 at 0.6 seconds](Media/opus-5-6-01.png) | ![Claude Sonnet 5.6 at 0.6 seconds](Media/sonnet-5-6-01.png) | ![GPT-6.3 Astra at 0.6 seconds](Media/6-3-astra-01.png) |
-| 1.1 s | ![Claude Opus 5.6 at 1.1 seconds](Media/opus-5-6-02.png) | ![Claude Sonnet 5.6 at 1.1 seconds](Media/sonnet-5-6-02.png) | ![GPT-6.3 Astra at 1.1 seconds](Media/6-3-astra-02.png) |
-| 3.6 s | ![Claude Opus 5.6 at 3.6 seconds](Media/opus-5-6-03.png) | ![Claude Sonnet 5.6 at 3.6 seconds](Media/sonnet-5-6-03.png) | ![GPT-6.3 Astra at 3.6 seconds](Media/6-3-astra-03.png) |
-| 4.1 s | ![Claude Opus 5.6 at 4.1 seconds](Media/opus-5-6-04.png) | ![Claude Sonnet 5.6 at 4.1 seconds](Media/sonnet-5-6-04.png) | ![GPT-6.3 Astra at 4.1 seconds](Media/6-3-astra-04.png) |
-| 7.6 s | ![Claude Opus 5.6 at 7.6 seconds](Media/opus-5-6-05.png) | ![Claude Sonnet 5.6 at 7.6 seconds](Media/sonnet-5-6-05.png) | ![GPT-6.3 Astra at 7.6 seconds](Media/6-3-astra-05.png) |
-| 9.1 s | ![Claude Opus 5.6 at 9.1 seconds](Media/opus-5-6-06.png) | ![Claude Sonnet 5.6 at 9.1 seconds](Media/sonnet-5-6-06.png) | ![GPT-6.3 Astra at 9.1 seconds](Media/6-3-astra-06.png) |
-| 10.1 s | ![Claude Opus 5.6 at 10.1 seconds](Media/opus-5-6-07.png) | ![Claude Sonnet 5.6 at 10.1 seconds](Media/sonnet-5-6-07.png) | ![GPT-6.3 Astra at 10.1 seconds](Media/6-3-astra-07.png) |
-| 13.0 s | ![Claude Opus 5.6 at 13.0 seconds](Media/opus-5-6-08.png) | ![Claude Sonnet 5.6 at 13.0 seconds](Media/sonnet-5-6-08.png) | ![GPT-6.3 Astra at 13.0 seconds](Media/6-3-astra-08.png) |
+| 0.6 s | ![Claude Sonnet 5.6 at 0.6 seconds](Media/sonnet-5-6-01.png) | ![Claude Opus 5.6 at 0.6 seconds](Media/opus-5-6-01.png) | ![GPT-6.3 Astra at 0.6 seconds](Media/6-3-astra-01.png) |
+| 1.1 s | ![Claude Sonnet 5.6 at 1.1 seconds](Media/sonnet-5-6-02.png) | ![Claude Opus 5.6 at 1.1 seconds](Media/opus-5-6-02.png) | ![GPT-6.3 Astra at 1.1 seconds](Media/6-3-astra-02.png) |
+| 3.6 s | ![Claude Sonnet 5.6 at 3.6 seconds](Media/sonnet-5-6-03.png) | ![Claude Opus 5.6 at 3.6 seconds](Media/opus-5-6-03.png) | ![GPT-6.3 Astra at 3.6 seconds](Media/6-3-astra-03.png) |
+| 4.1 s | ![Claude Sonnet 5.6 at 4.1 seconds](Media/sonnet-5-6-04.png) | ![Claude Opus 5.6 at 4.1 seconds](Media/opus-5-6-04.png) | ![GPT-6.3 Astra at 4.1 seconds](Media/6-3-astra-04.png) |
+| 7.6 s | ![Claude Sonnet 5.6 at 7.6 seconds](Media/sonnet-5-6-05.png) | ![Claude Opus 5.6 at 7.6 seconds](Media/opus-5-6-05.png) | ![GPT-6.3 Astra at 7.6 seconds](Media/6-3-astra-05.png) |
+| 9.1 s | ![Claude Sonnet 5.6 at 9.1 seconds](Media/sonnet-5-6-06.png) | ![Claude Opus 5.6 at 9.1 seconds](Media/opus-5-6-06.png) | ![GPT-6.3 Astra at 9.1 seconds](Media/6-3-astra-06.png) |
+| 10.1 s | ![Claude Sonnet 5.6 at 10.1 seconds](Media/sonnet-5-6-07.png) | ![Claude Opus 5.6 at 10.1 seconds](Media/opus-5-6-07.png) | ![GPT-6.3 Astra at 10.1 seconds](Media/6-3-astra-07.png) |
+| 13.0 s | ![Claude Sonnet 5.6 at 13.0 seconds](Media/sonnet-5-6-08.png) | ![Claude Opus 5.6 at 13.0 seconds](Media/opus-5-6-08.png) | ![GPT-6.3 Astra at 13.0 seconds](Media/6-3-astra-08.png) |
 
 ## Implementation
 
@@ -125,17 +125,17 @@ through a beat is 35%. All shuffle the effects so that each one plays once
 before any repeats, and all use MoveNet to keep the person inside random
 crops.
 
-| | Claude Opus 5.6 | Claude Sonnet 5.6 | GPT-6.3 Astra |
+| | Claude Sonnet 5.6 | Claude Opus 5.6 | GPT-6.3 Astra |
 | --- | --- | --- | --- |
-| Crisp mask | [Signed distance field](https://github.com/keijiro/exmod/blob/21ea1f5f88c71bd6d533944d1f71a4786b7cdbc4/Assets/Effects/Shaders/DistanceField.shader) derived from the matte | [Signed distance field](https://github.com/keijiro/exmod/blob/b65d1e74b6bf570728260627fbc8fd6d39d92c75/Assets/Demo/Effects/Shaders/FrameProcessing.shader) from the blurred matte, read with bicubic sampling | [Cubic B-spline interpolation](https://github.com/keijiro/exmod/blob/85fc4a552302f3a930b69a8fd1344c45fd3f3d4d/Assets/Demo/Prints/Screen.hlsl) of the matte, then a threshold |
-| Drawing size | Up to twice the output size, then scaled down | Screen size, up to 1440 lines | Size of the RVM output, then scaled to the screen |
-| Subject framing | [Subject tracker](https://github.com/keijiro/exmod/blob/21ea1f5f88c71bd6d533944d1f71a4786b7cdbc4/Assets/Effects/SubjectTracker.cs) | [Crop planner](https://github.com/keijiro/exmod/blob/b65d1e74b6bf570728260627fbc8fd6d39d92c75/Assets/Demo/Effects/CropPlanner.cs) · [Pose tracker](https://github.com/keijiro/exmod/blob/b65d1e74b6bf570728260627fbc8fd6d39d92c75/Assets/Demo/Effects/PoseTracker.cs) | [Portrait framing](https://github.com/keijiro/exmod/blob/85fc4a552302f3a930b69a8fd1344c45fd3f3d4d/Assets/Demo/PortraitFraming.cs) |
-| Beat and shuffle | [Beat clock](https://github.com/keijiro/exmod/blob/21ea1f5f88c71bd6d533944d1f71a4786b7cdbc4/Assets/Effects/BeatClock.cs) · [Effect director](https://github.com/keijiro/exmod/blob/21ea1f5f88c71bd6d533944d1f71a4786b7cdbc4/Assets/Effects/EffectDirector.cs) | [Beat sequencer](https://github.com/keijiro/exmod/blob/b65d1e74b6bf570728260627fbc8fd6d39d92c75/Assets/Demo/Effects/BeatSequencer.cs) · [Effect director](https://github.com/keijiro/exmod/blob/b65d1e74b6bf570728260627fbc8fd6d39d92c75/Assets/Demo/Effects/EffectDirector.cs) | [Beat sequence](https://github.com/keijiro/exmod/blob/85fc4a552302f3a930b69a8fd1344c45fd3f3d4d/Assets/Demo/BeatSequence.cs) |
-| Palette change per cut | 30% | 25% | 32% |
-| Effect passes | [Effects.shader](https://github.com/keijiro/exmod/blob/21ea1f5f88c71bd6d533944d1f71a4786b7cdbc4/Assets/Effects/Shaders/Effects.shader) | [Six shader files](https://github.com/keijiro/exmod/tree/b65d1e74b6bf570728260627fbc8fd6d39d92c75/Assets/Demo/Effects/Shaders) | [Exmod.shader](https://github.com/keijiro/exmod/blob/85fc4a552302f3a930b69a8fd1344c45fd3f3d4d/Assets/Demo/Exmod.shader) |
-| Holding one effect | Inspector property | Inspector property and keyboard | On-screen selector |
+| Crisp mask | [Signed distance field](https://github.com/keijiro/exmod/blob/b65d1e74b6bf570728260627fbc8fd6d39d92c75/Assets/Demo/Effects/Shaders/FrameProcessing.shader) from the blurred matte, read with bicubic sampling | [Signed distance field](https://github.com/keijiro/exmod/blob/21ea1f5f88c71bd6d533944d1f71a4786b7cdbc4/Assets/Effects/Shaders/DistanceField.shader) derived from the matte | [Cubic B-spline interpolation](https://github.com/keijiro/exmod/blob/85fc4a552302f3a930b69a8fd1344c45fd3f3d4d/Assets/Demo/Prints/Screen.hlsl) of the matte, then a threshold |
+| Drawing size | Screen size, up to 1440 lines | Up to twice the output size, then scaled down | Size of the RVM output, then scaled to the screen |
+| Subject framing | [Crop planner](https://github.com/keijiro/exmod/blob/b65d1e74b6bf570728260627fbc8fd6d39d92c75/Assets/Demo/Effects/CropPlanner.cs) · [Pose tracker](https://github.com/keijiro/exmod/blob/b65d1e74b6bf570728260627fbc8fd6d39d92c75/Assets/Demo/Effects/PoseTracker.cs) | [Subject tracker](https://github.com/keijiro/exmod/blob/21ea1f5f88c71bd6d533944d1f71a4786b7cdbc4/Assets/Effects/SubjectTracker.cs) | [Portrait framing](https://github.com/keijiro/exmod/blob/85fc4a552302f3a930b69a8fd1344c45fd3f3d4d/Assets/Demo/PortraitFraming.cs) |
+| Beat and shuffle | [Beat sequencer](https://github.com/keijiro/exmod/blob/b65d1e74b6bf570728260627fbc8fd6d39d92c75/Assets/Demo/Effects/BeatSequencer.cs) · [Effect director](https://github.com/keijiro/exmod/blob/b65d1e74b6bf570728260627fbc8fd6d39d92c75/Assets/Demo/Effects/EffectDirector.cs) | [Beat clock](https://github.com/keijiro/exmod/blob/21ea1f5f88c71bd6d533944d1f71a4786b7cdbc4/Assets/Effects/BeatClock.cs) · [Effect director](https://github.com/keijiro/exmod/blob/21ea1f5f88c71bd6d533944d1f71a4786b7cdbc4/Assets/Effects/EffectDirector.cs) | [Beat sequence](https://github.com/keijiro/exmod/blob/85fc4a552302f3a930b69a8fd1344c45fd3f3d4d/Assets/Demo/BeatSequence.cs) |
+| Palette change per cut | 25% | 30% | 32% |
+| Effect passes | [Six shader files](https://github.com/keijiro/exmod/tree/b65d1e74b6bf570728260627fbc8fd6d39d92c75/Assets/Demo/Effects/Shaders) | [Effects.shader](https://github.com/keijiro/exmod/blob/21ea1f5f88c71bd6d533944d1f71a4786b7cdbc4/Assets/Effects/Shaders/Effects.shader) | [Exmod.shader](https://github.com/keijiro/exmod/blob/85fc4a552302f3a930b69a8fd1344c45fd3f3d4d/Assets/Demo/Exmod.shader) |
+| Holding one effect | Inspector property and keyboard | Inspector property | On-screen selector |
 | MoveNet Core ML | 1.1.0 | 1.1.0 | 1.0.0 |
-| Written guides | [Architecture](https://github.com/keijiro/exmod/blob/21ea1f5f88c71bd6d533944d1f71a4786b7cdbc4/Docs/Architecture.md) · [Effects](https://github.com/keijiro/exmod/blob/21ea1f5f88c71bd6d533944d1f71a4786b7cdbc4/Docs/Effects.md) | [Effects](https://github.com/keijiro/exmod/blob/b65d1e74b6bf570728260627fbc8fd6d39d92c75/Docs/Effects.md) | [README](https://github.com/keijiro/exmod/blob/85fc4a552302f3a930b69a8fd1344c45fd3f3d4d/README.md) |
+| Written guides | [Effects](https://github.com/keijiro/exmod/blob/b65d1e74b6bf570728260627fbc8fd6d39d92c75/Docs/Effects.md) | [Architecture](https://github.com/keijiro/exmod/blob/21ea1f5f88c71bd6d533944d1f71a4786b7cdbc4/Docs/Architecture.md) · [Effects](https://github.com/keijiro/exmod/blob/21ea1f5f88c71bd6d533944d1f71a4786b7cdbc4/Docs/Effects.md) | [README](https://github.com/keijiro/exmod/blob/85fc4a552302f3a930b69a8fd1344c45fd3f3d4d/README.md) |
 
 The Opus guides came from a separate request after the implementation. The
 drawing size contributes to the rougher outlines in the Astra screenshots.
@@ -144,21 +144,6 @@ drawing size contributes to the rougher outlines in the Astra screenshots.
 
 Times are minutes from the start of each run, accurate to about a minute.
 The milestones come from the session logs.
-
-### Claude Opus 5.6
-
-| Minutes | Milestone |
-| ---: | --- |
-| 0–1 | Inspected the RVM demo and loaded the Unity style and workflow skills. |
-| 1–8 | Planned the design in a single response of 45,803 output tokens. |
-| 8–13 | Added MoveNet and the Anton typeface, then wrote the C# code, the shared shader library and the effects. |
-| 14–16 | Compiled all 43 effect passes and fixed the shader warnings. |
-| 17–18 | Captured contact sheets of every effect. They exposed shadow streaks, muddy gradients, breaks in the mask at thin limbs and a pose that lagged behind the silhouette. |
-| 19–20 | Fixed the mask, the pose delay and the colors. Checked the effects with a second video. |
-| 21–26 | Made final adjustments, measured the performance and fixed two console warnings. |
-
-Three short requests followed: documentation, a fix for an effect missing
-from the first cycle, and the commits. The recorded version includes them.
 
 ### Claude Sonnet 5.6
 
@@ -174,6 +159,21 @@ from the first cycle, and the commits. The recorded version includes them.
 | 31–35 | Wrote the document, traced a console warning and made final adjustments from an overview of all effects. |
 
 The commit came from a separate session, with no further work on the effects.
+
+### Claude Opus 5.6
+
+| Minutes | Milestone |
+| ---: | --- |
+| 0–1 | Inspected the RVM demo and loaded the Unity style and workflow skills. |
+| 1–8 | Planned the design in a single response of 45,803 output tokens. |
+| 8–13 | Added MoveNet and the Anton typeface, then wrote the C# code, the shared shader library and the effects. |
+| 14–16 | Compiled all 43 effect passes and fixed the shader warnings. |
+| 17–18 | Captured contact sheets of every effect. They exposed shadow streaks, muddy gradients, breaks in the mask at thin limbs and a pose that lagged behind the silhouette. |
+| 19–20 | Fixed the mask, the pose delay and the colors. Checked the effects with a second video. |
+| 21–26 | Made final adjustments, measured the performance and fixed two console warnings. |
+
+Three short requests followed: documentation, a fix for an effect missing
+from the first cycle, and the commits. The recorded version includes them.
 
 ### GPT-6.3 Astra
 
@@ -191,35 +191,35 @@ The commit came from a separate session, with no further work on the effects.
 Each agent chose its own tests, so the results in this section are not
 directly comparable.
 
-| | Claude Opus 5.6 | Claude Sonnet 5.6 | GPT-6.3 Astra |
+| | Claude Sonnet 5.6 | Claude Opus 5.6 | GPT-6.3 Astra |
 | --- | --- | --- | --- |
-| Timing | A 20-second Editor sample covered 40 beats and produced 55 cuts, 15 of them on offbeats. | An 8-second Editor sample showed 22 shots on the beat grid, 6 of them on offbeats. | A simulation of 50 minutes produced 6,000 quarter-note triggers and 2,115 offbeats. |
-| Shuffle | After the bug fix, all 43 effects appeared once each in the first 43 of 172 cuts, with none twice in a row. | No repeats among those 22 shots. A full cycle was not tested. | No repeats within a deck across 112 cycles. |
-| Playback | Frame time averaged 16.89 ms at 1080p, or about 59 fps. GPU time averaged 8.46 ms and peaked at 14.29 ms in the heaviest effect. | The same sample ran at 59 fps. Each effect took 0.3 to 1.7 ms to draw at 2337 x 1315. | A 34-second Editor sample averaged 59.4 fps with no missing output frames. |
+| Timing | An 8-second Editor sample showed 22 shots on the beat grid, 6 of them on offbeats. | A 20-second Editor sample covered 40 beats and produced 55 cuts, 15 of them on offbeats. | A simulation of 50 minutes produced 6,000 quarter-note triggers and 2,115 offbeats. |
+| Shuffle | No repeats among those 22 shots. A full cycle was not tested. | After the bug fix, all 43 effects appeared once each in the first 43 of 172 cuts, with none twice in a row. | No repeats within a deck across 112 cycles. |
+| Playback | The same sample ran at 59 fps. Each effect took 0.3 to 1.7 ms to draw at 2337 x 1315. | Frame time averaged 16.89 ms at 1080p, or about 59 fps. GPU time averaged 8.46 ms and peaked at 14.29 ms in the heaviest effect. | A 34-second Editor sample averaged 59.4 fps with no missing output frames. |
 | macOS build | Not made | Not made | Completed without errors or warnings |
-| Test footage | Two video files | Three video files | Two video files |
+| Test footage | Three video files | Two video files | Two video files |
 | Live camera | Not tested | Not tested | Not tested |
 
-The Opus report also notes that fingertips and feet can break off when the
-matte gets thin in fast motion. The Astra run did not establish sustained
-performance for every effect. The Sonnet report notes that small areas which
-RVM picks up by mistake can remain as outlined specks.
+The Sonnet report also notes that small areas which RVM picks up by mistake
+can remain as outlined specks. The Opus report notes that fingertips and feet
+can break off when the matte gets thin in fast motion. The Astra run did not
+establish sustained performance for every effect.
 
 ## Time and token usage
 
-| Measure | Claude Opus 5.6 | Claude Sonnet 5.6 | GPT-6.3 Astra |
+| Measure | Claude Sonnet 5.6 | Claude Opus 5.6 | GPT-6.3 Astra |
 | --- | ---: | ---: | ---: |
-| Working time | 25m 33.573s | 35m 23.608s | 30m 06.034s |
-| Model responses | 32 | 96 | 148 |
-| Tool calls by the model | 66 | 191 | 147 |
-| Input | 6,478,781 | 19,720,033 | 20,737,114 |
-| ↳ Uncached | 68 | 196 | 203,257 |
-| ↳ Cache writes | 469,298 | 660,069 | 0 |
-| ↳ Cache reads | 6,009,415 | 19,059,768 | 20,533,857 |
-| ↳ Share read from the cache | 92.76% | 96.65% | 99.02% |
-| Output | 151,600 | 323,241 | 56,461 |
-| ↳ Thinking or reasoning | 63,472 | 219,519 | 7,901 |
-| **Input + output** | **6,630,381** | **20,043,274** | **20,793,575** |
+| Working time | 35m 23.608s | 25m 33.573s | 30m 06.034s |
+| Model responses | 96 | 32 | 148 |
+| Tool calls by the model | 191 | 66 | 147 |
+| Input | 19,720,033 | 6,478,781 | 20,737,114 |
+| ↳ Uncached | 196 | 68 | 203,257 |
+| ↳ Cache writes | 660,069 | 469,298 | 0 |
+| ↳ Cache reads | 19,059,768 | 6,009,415 | 20,533,857 |
+| ↳ Share read from the cache | 96.65% | 92.76% | 99.02% |
+| Output | 323,241 | 151,600 | 56,461 |
+| ↳ Thinking or reasoning | 219,519 | 63,472 | 7,901 |
+| **Input + output** | **20,043,274** | **6,630,381** | **20,793,575** |
 
 Input includes the conversation history and tool results that the model
 received again with each response. Tool calls are not comparable one to one,
@@ -234,16 +234,16 @@ table leaves them out.
 The estimates apply the standard API prices of
 [Claude](https://platform.claude.com/docs/en/about-claude/pricing) and
 [GPT-6.3 Astra](https://developers.openai.com/api/docs/pricing/), as checked on
-25 December 2026 for Opus and Astra and on 26 December 2026 for Sonnet.
+26 December 2026 for Sonnet and on 25 December 2026 for Opus and Astra.
 Each cell shows the rate per million tokens and the resulting cost.
 
-| Billing category | Claude Opus 5.6 | Claude Sonnet 5.6 | GPT-6.3 Astra |
+| Billing category | Claude Sonnet 5.6 | Claude Opus 5.6 | GPT-6.3 Astra |
 | --- | ---: | ---: | ---: |
-| Uncached input | $4.00 → $0.0003 | $2.00 → $0.0004 | $8.00 → $1.6261 |
-| Cache writes (1 hour) | $8.00 → $3.7544 | $4.00 → $2.6403 | |
-| Cache reads | $0.20 → $1.2019 | $0.10 → $1.9060 | $0.40 → $8.2135 |
-| Output | $20.00 → $3.0320 | $10.00 → $3.2324 | $40.00 → $2.2584 |
-| **Total** | **$7.99** | **$7.78** | **$12.10** |
+| Uncached input | $2.00 → $0.0004 | $4.00 → $0.0003 | $8.00 → $1.6261 |
+| Cache writes (1 hour) | $4.00 → $2.6403 | $8.00 → $3.7544 | |
+| Cache reads | $0.10 → $1.9060 | $0.20 → $1.2019 | $0.40 → $8.2135 |
+| Output | $10.00 → $3.2324 | $20.00 → $3.0320 | $40.00 → $2.2584 |
+| **Total** | **$7.78** | **$7.99** | **$12.10** |
 
 The true costs of the Claude implementations are slightly higher because of
 the unlogged compactions. Claude Code recorded $8.02 for the whole Sonnet
@@ -257,7 +257,7 @@ subscription fees, local computing costs and taxes.
 
 ## How the figures were calculated
 
-The Opus and Sonnet figures each come from one session in Claude Code
+The Sonnet and Opus figures each come from one session in Claude Code
 2.1.358, and the Astra figures from one user request in Codex 0.180.0. All
 span the prompt through the final report, with usage counted once per unique
 model response. The original reports have the full accounting for
