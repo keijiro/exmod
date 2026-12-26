@@ -2,8 +2,9 @@ using UnityEngine;
 
 namespace Exmod {
 
-// Runs a musical clock and decides when the picture changes. Every quarter note
-// fires; the eighth notes between them fire at random.
+// Runs the drums and decides when the picture changes. Every kick and snare fires:
+// the ones on the quarter notes, and the random extra hits on the eighth notes between
+// them. Hi-hats alone don't.
 public sealed class BeatClock : MonoBehaviour
 {
     // The shaders take the running position as a float, so it wraps before the loss
@@ -18,41 +19,54 @@ public sealed class BeatClock : MonoBehaviour
     [field:SerializeField, Range(0, 1)]
     public float EighthNoteProbability { get; set; } = 0.35f;
 
-    // Position in quarter notes
-    public float Position => (float)_position;
+    [field:SerializeField, Range(0, 1)]
+    public float DrumVolume { get; set; } = 0.6f;
+
+    // Position in quarter notes. It holds at zero until the first beat plays.
+    public float Position => (float)(System.Math.Max(_position, 0) % WrapLength);
 
     // Quarter notes elapsed since the last trigger
-    public float Age => (float)_age;
+    public float Age => (float)(_position - _hit);
 
     // Private members
 
+    DrumMachine _drums;
     double _position;
-    double _age;
+    double _hit;
 
-    // Puts a downbeat on the current frame, without firing a trigger for it.
-    public void Restart() => (_position, _age) = (0, 0);
-
-    // Advances the clock. Returns true on a frame that fires a trigger.
-    internal bool Tick(float deltaTime)
+    internal void Release()
     {
-        var delta = deltaTime * Bpm / 60.0;
-        var previous = System.Math.Floor(_position * 2);
-        _position += delta;
-        _age += delta;
+        _drums?.Release();
+        _drums = null;
+        (_position, _hit) = (0, 0);
+    }
 
-        var current = System.Math.Floor(_position * 2);
-        if (current == previous) return false;
+    // Advances the clock. The first call starts the drums. Returns true on a frame
+    // that fires a trigger.
+    internal bool Tick()
+    {
+        if (_drums == null || _drums.Bpm != Bpm) StartDrums();
+        var hasExtraHit = _drums.Advance(EighthNoteProbability, DrumVolume);
+        _position = _drums.Position;
+        if (_position < 0) return false;
 
-        // A long frame can skip over a quarter note, which must not get lost.
-        var quarter = System.Math.Floor(current / 2) * 2;
-        var hit = quarter > previous ? quarter : current;
-        var isQuarter = hit == quarter;
-        if (!isQuarter && Random.value >= EighthNoteProbability) return false;
-
-        // The age starts from the exact note position, not from the frame.
-        _age = _position - hit / 2;
-        if (_position >= WrapLength) _position -= WrapLength;
+        // The age starts from the exact note position, not from the frame. A long
+        // frame can skip over notes, and then only the latest one fires.
+        var hit = System.Math.Floor(_position);
+        if (hasExtraHit && _position >= hit + 0.5) hit += 0.5;
+        if (hit == _hit) return false;
+        _hit = hit;
         return true;
+    }
+
+    // The drum clips are as long as a beat, so a new tempo needs a new set. The effect
+    // on screen keeps its age until the restarted drums come in.
+    void StartDrums()
+    {
+        var age = _position - _hit;
+        _drums?.Release();
+        _drums = new DrumMachine(gameObject, Bpm);
+        _hit = _drums.Position - age;
     }
 }
 

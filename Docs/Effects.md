@@ -9,8 +9,8 @@ The collection should have as many variations as possible, and never less than 2
 Timing
 ------
 
-Effects switch at 120 BPM, always on a quarter note and at random on the eighth notes in
-between. An effect may therefore last for only half a beat. It has to be readable from its
+Effects switch on the kicks and snares of a 120 BPM house beat: always on a quarter note,
+and on the eighth notes in between when the drums throw in an extra hit. An effect may therefore last for only half a beat. It has to be readable from its
 first frame, and can't save its point for the end.
 
 Motion

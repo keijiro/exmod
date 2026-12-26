@@ -81,7 +81,12 @@ effect, and the word atlas, which is baked once at startup, would keep it for go
 Beat
 ----
 
-`BeatClock` runs freely at a fixed tempo for now. The goal is to follow music. The clock
-is the only part that deals with time: the effects just see the beats since the last cut
-and a running position. Synchronization should therefore only have to replace the way the
-clock advances and fires.
+The cuts follow a house beat that `DrumMachine` plays from clips synthesized by `DrumKit`.
+It picks the extra hits at random and schedules them ahead on the audio clock. `BeatClock`
+reads the playback position back and fires on the kicks and snares, so the picture follows
+the sound and not the other way around. `BeatClock` has the tempo, the probability of an
+extra hit and the drum volume, where zero gives silent playback.
+
+The drums are a stand-in, and the goal is to follow music. The clock is the only part that
+deals with musical time: the effects just see the beats since the last cut and a running
+position. Synchronization should therefore only have to replace the drums behind the clock.

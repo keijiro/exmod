@@ -37,7 +37,9 @@ public sealed class EffectDirector : MonoBehaviour
     public string SoloEffect { get; set; }
 
     public Texture Output => _output;
-    public string CurrentEffect => _effects[_current].name;
+
+    // Null until the first beat
+    public string CurrentEffect => _current < 0 ? null : _effects[_current].name;
 
     // Private members
 
@@ -102,8 +104,7 @@ public sealed class EffectDirector : MonoBehaviour
             _effects[i] = new Effect(_effectShader, _material.GetPassName(i), i);
 
         WarmUp();
-        _clock.Restart();
-        Trigger();
+        _current = -1;
     }
 
     public void Release()
@@ -111,6 +112,7 @@ public sealed class EffectDirector : MonoBehaviour
         ReleaseTexture(ref _canvas);
         ReleaseTexture(ref _output);
         if (_material == null) return;
+        _clock.Release();
         _words.Release();
         _solid.Release();
         _frame.Release();
@@ -139,18 +141,21 @@ public sealed class EffectDirector : MonoBehaviour
     public void Tick()
     {
         _tracker.Tick(Time.deltaTime);
-        if (_clock.Tick(Time.deltaTime)) Trigger();
+
+        // The drums start with the first picture. From there on, they keep playing
+        // through source changes and video loops.
+        if (_frame.IsValid && _clock.Tick()) Trigger();
+
         EnsureTextures();
-        if (_frame.IsValid)
+        if (_current >= 0)
             Render();
         else
             Clear();
     }
 
-    // Cuts to another effect. This leaves the clock alone, while the motion of the
-    // effects follows BeatClock.Age. Anything else than the clock has to call
-    // BeatClock.Restart first, or the new effect appears already settled.
-    public void Trigger()
+    // Cuts to another effect. Only the clock may call for it, because the motion of the
+    // effects follows BeatClock.Age. A cut between the hits would appear already settled.
+    void Trigger()
     {
         _current = ChooseEffect();
         _tracker.Cut(_effects[_current].shot);
