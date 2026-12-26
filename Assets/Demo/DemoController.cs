@@ -40,6 +40,9 @@ public sealed class DemoController : MonoBehaviour
 
         _director.Tick();
         _view.SetImage(_director.Output);
+        // The processed frame rather than the latest one from the source, so that
+        // the preview shows the same moment as the effects.
+        _view.SetInput(_processor.ColorTexture);
     }
 
     void OnDisable()
