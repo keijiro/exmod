@@ -7,15 +7,19 @@ public sealed class DemoController : MonoBehaviour
 {
     [SerializeField] DemoInput _source = null;
     [SerializeField] PresentationPipeline _presentation = null;
-    [SerializeField] OutputDisplay _display = null;
+    [SerializeField] FrameProcessor _processor = null;
+    [SerializeField] PoseTracker _pose = null;
+    [SerializeField] EffectDirector _director = null;
     [SerializeField] DemoView _view = null;
 
     // MonoBehaviour implementation
 
     void OnEnable()
     {
-        _display.Initialize();
-        _presentation.Initialize(_display);
+        _processor.Initialize();
+        _presentation.Initialize(_processor);
+        _pose.Initialize();
+        _director.Initialize(_processor, _pose);
         _source.SynchronizationResetRequested += OnSynchronizationResetRequested;
 
         _view.SourceSelectionChanged += OnSourceSelectionChanged;
@@ -29,8 +33,13 @@ public sealed class DemoController : MonoBehaviour
         if (_source.TryGetFrame(out var frame))
             _presentation.Enqueue(frame);
 
+        var version = _processor.Version;
         _presentation.Tick();
-        _view.SetImage(_display.CompositeTexture);
+        // Pose detection follows the presented frames, skipping them while busy.
+        if (_processor.Version != version) _pose.Submit(_processor.ColorTexture);
+
+        _director.Tick();
+        _view.SetImage(_director.Output);
     }
 
     void OnDisable()
@@ -48,7 +57,8 @@ public sealed class DemoController : MonoBehaviour
         }
 
         _presentation?.Release();
-        _display?.Release();
+        if (_director != null) _director.Release();
+        if (_processor != null) _processor.Release();
     }
 
     // Source initialization
@@ -75,8 +85,11 @@ public sealed class DemoController : MonoBehaviour
         _view.SetSelectedSource(_source.SelectedSourceIndex);
     }
 
-    void OnSynchronizationResetRequested() =>
+    void OnSynchronizationResetRequested()
+    {
         _presentation.ResetSynchronization();
+        _pose.ResetTracking();
+    }
 }
 
 } // namespace Rvm.Demo

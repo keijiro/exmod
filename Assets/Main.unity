@@ -195,6 +195,10 @@ PanelRenderer:
   m_PivotReferenceSize: 0
   m_Pivot: 0
   m_Position: 0
+  m_GenerateAccessibilityHierarchy: 1
+  m_TrackScreenSpacePosition: 0
+  m_ScreenSpaceOffsetX: 0
+  m_ScreenSpaceOffsetY: 0
 --- !u!4 &231048557
 Transform:
   m_ObjectHideFlags: 0
@@ -233,6 +237,8 @@ GameObject:
   - component: {fileID: 1214379907}
   - component: {fileID: 1214379906}
   - component: {fileID: 1214379905}
+  - component: {fileID: 1214379909}
+  - component: {fileID: 1214379908}
   m_Layer: 0
   m_Name: Inference
   m_TagString: Untagged
@@ -284,6 +290,34 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1360819827}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1214379908
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1214379904}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce218474c30114f20a6d93a1be64562c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Rvm.Demo::Rvm.Demo.PoseTracker
+--- !u!114 &1214379909
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1214379904}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 812928545cf0146d1a20f94e801d6a87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MoveNet.CoreML::MoveNet.CoreML.PoseDetector
+  <Input>k__BackingField: {fileID: 0}
+  <TrackPose>k__BackingField: 0
+  <Model>k__BackingField: 1
+  <ComputeUnits>k__BackingField: 0
 --- !u!1 &1319997170
 GameObject:
   m_ObjectHideFlags: 0
@@ -295,7 +329,7 @@ GameObject:
   - component: {fileID: 1319997172}
   - component: {fileID: 1319997171}
   m_Layer: 0
-  m_Name: Output
+  m_Name: Processing
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -312,9 +346,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5c0e4058f02114efeb26a40223fac2d7, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Rvm.Demo::Rvm.Demo.OutputDisplay
-  _compositeShader: {fileID: 4800000, guid: 090c9f1039de24c72abf4015296451f6, type: 3}
+  m_EditorClassIdentifier: Rvm.Demo::Rvm.Demo.FrameProcessor
   _preprocessShader: {fileID: 4800000, guid: a893605a8835f42bcb03057f06bf6899, type: 3}
+  _processingShader: {fileID: 4800000, guid: 85f44ffd3eb184a6e9d44d6f71cf21cf, type: 3}
 --- !u!4 &1319997172
 Transform:
   m_ObjectHideFlags: 0
@@ -361,7 +395,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Rvm.Demo::Rvm.Demo.DemoController
   _source: {fileID: 1559785459}
   _presentation: {fileID: 1214379905}
-  _display: {fileID: 1319997171}
+  _processor: {fileID: 1319997171}
+  _pose: {fileID: 1214379908}
+  _director: {fileID: 1626756927}
   _view: {fileID: 231048561}
 --- !u!4 &1360819827
 Transform:
@@ -380,6 +416,7 @@ Transform:
   - {fileID: 1214379907}
   - {fileID: 1319997172}
   - {fileID: 231048557}
+  - {fileID: 1626756926}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1411473415
@@ -589,6 +626,95 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1360819827}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1626756924
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1626756926}
+  - component: {fileID: 1626756927}
+  m_Layer: 0
+  m_Name: Effects
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1626756926
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1626756924}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1360819827}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1626756927
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1626756924}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5cde10eebed3d4ac7afb1b6472d967ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Rvm.Demo::Rvm.Demo.EffectDirector
+  <Sequencer>k__BackingField:
+    <Tempo>k__BackingField: 120
+    <OffbeatChance>k__BackingField: 0.35
+  <Palettes>k__BackingField:
+  - <Name>k__BackingField: Neon
+    <First>k__BackingField: {r: 0.16470589, g: 0.039215688, b: 0.41960785, a: 1}
+    <Second>k__BackingField: {r: 1, g: 0.18039216, b: 0.53333336, a: 1}
+    <Third>k__BackingField: {r: 0.16862746, g: 0.9098039, b: 1, a: 1}
+  - <Name>k__BackingField: Citrus
+    <First>k__BackingField: {r: 0.09019608, g: 0.09019608, b: 0.43137255, a: 1}
+    <Second>k__BackingField: {r: 1, g: 0.3529412, b: 0.078431375, a: 1}
+    <Third>k__BackingField: {r: 1, g: 0.8392157, b: 0.039215688, a: 1}
+  - <Name>k__BackingField: Poster
+    <First>k__BackingField: {r: 0.72156864, g: 0, b: 0.18039216, a: 1}
+    <Second>k__BackingField: {r: 1, g: 0.6039216, b: 0.12156863, a: 1}
+    <Third>k__BackingField: {r: 1, g: 0.94509804, b: 0.8117647, a: 1}
+  - <Name>k__BackingField: Marine
+    <First>k__BackingField: {r: 0, g: 0.21176471, b: 0.65882355, a: 1}
+    <Second>k__BackingField: {r: 0, g: 0.7607843, b: 0.627451, a: 1}
+    <Third>k__BackingField: {r: 0.9490196, g: 1, b: 0.30980393, a: 1}
+  - <Name>k__BackingField: Acid
+    <First>k__BackingField: {r: 0.3529412, g: 0.05882353, b: 0.8392157, a: 1}
+    <Second>k__BackingField: {r: 1, g: 0.2901961, b: 0.07058824, a: 1}
+    <Third>k__BackingField: {r: 0.78431374, g: 1, b: 0.11764706, a: 1}
+  - <Name>k__BackingField: Night
+    <First>k__BackingField: {r: 0.078431375, g: 0.023529412, b: 0.22745098, a: 1}
+    <Second>k__BackingField: {r: 0.9607843, g: 0.078431375, b: 0.43137255, a: 1}
+    <Third>k__BackingField: {r: 0.27058825, g: 1, b: 0.8235294, a: 1}
+  - <Name>k__BackingField: Candy
+    <First>k__BackingField: {r: 0.23137255, g: 0.07058824, b: 0.6509804, a: 1}
+    <Second>k__BackingField: {r: 0.96862745, g: 0.14509805, b: 0.52156866, a: 1}
+    <Third>k__BackingField: {r: 1, g: 0.8980392, b: 0.61960787, a: 1}
+  - <Name>k__BackingField: Garden
+    <First>k__BackingField: {r: 0, g: 0.2784314, b: 0.22745098, a: 1}
+    <Second>k__BackingField: {r: 1, g: 0.36078432, b: 0.5529412, a: 1}
+    <Third>k__BackingField: {r: 1, g: 0.8862745, b: 0.2901961, a: 1}
+  <PaletteSwitchChance>k__BackingField: 0.25
+  <HeldEffect>k__BackingField: -1
+  _effectShaders:
+  - {fileID: 4800000, guid: 4f7fbe13abe314923843f1da010f64ba, type: 3}
+  - {fileID: 4800000, guid: 0acad7f1d84c04357919b8edb8e1fbe5, type: 3}
+  - {fileID: 4800000, guid: 5b21a447545974f3fb523dd02195ed64, type: 3}
+  - {fileID: 4800000, guid: 7e66117fbe2b3409ebc153e4aa09d57d, type: 3}
+  - {fileID: 4800000, guid: b0ea17c96796e4f10936ffcd32e1581d, type: 3}
+  - {fileID: 4800000, guid: 8c049a661ba80429b941bd769fb7409a, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

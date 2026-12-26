@@ -4,6 +4,7 @@
     "com.unity.pipeline": "1.2.0",
     "com.unity.render-pipelines.universal": "17.7.0",
     "jp.keijiro.klutter-tools": "2.6.0",
+    "jp.keijiro.movenet-coreml": "1.1.0",
     "jp.keijiro.rvm-coreml": "1.2.0",
     "com.unity.modules.uielements": "1.0.0",
     "com.unity.modules.video": "1.0.0"

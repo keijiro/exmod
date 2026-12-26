@@ -9,16 +9,16 @@ namespace Rvm.Demo {
 public sealed class PresentationPipeline : MonoBehaviour
 {
     MatteGenerator _generator;
-    OutputDisplay _display;
+    FrameProcessor _processor;
     RenderTexture _pendingFrame;
     RenderTexture _submittedFrame;
     ulong _submittedOutputVersion;
     string _handledInferenceError;
 
-    internal void Initialize(OutputDisplay display)
+    internal void Initialize(FrameProcessor processor)
     {
         _generator = GetComponent<MatteGenerator>();
-        _display = display;
+        _processor = processor;
         _handledInferenceError = null;
     }
 
@@ -26,7 +26,7 @@ public sealed class PresentationPipeline : MonoBehaviour
     {
         ReleaseFrames();
         _generator = null;
-        _display = null;
+        _processor = null;
     }
 
     internal void Enqueue(Texture source)
@@ -57,11 +57,13 @@ public sealed class PresentationPipeline : MonoBehaviour
         TrySubmitPendingFrame();
     }
 
+    // The last processed frame stays until the next one, so that a video loop
+    // does not blink the person out.
     internal void ResetSynchronization()
     {
         _generator?.Reset();
         ReleaseFrames();
-        _display?.Clear();
+        _processor?.ResetHistory();
     }
 
     bool HandleInferenceError()
@@ -91,7 +93,7 @@ public sealed class PresentationPipeline : MonoBehaviour
             _generator.OutputVersion == _submittedOutputVersion)
             return;
 
-        _display.Present(_submittedFrame, _generator.Output);
+        _processor.Process(_submittedFrame, _generator.Output);
         ReleaseFrame(ref _submittedFrame);
     }
 

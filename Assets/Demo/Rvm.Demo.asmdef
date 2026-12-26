@@ -1,4 +1,4 @@
 {
   "name": "Rvm.Demo",
-  "references": ["Rvm.CoreML.Runtime"]
+  "references": ["Rvm.CoreML.Runtime", "MoveNet.CoreML", "Unity.InputSystem"]
 }
