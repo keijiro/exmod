@@ -330,6 +330,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c0e4058f02114efeb26a40223fac2d7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Rvm.Demo::Rvm.Demo.OutputDisplay
+  <BPM>k__BackingField: 120
   <DrumVolume>k__BackingField: 0.6
   <OffbeatChance>k__BackingField: 0.35
   <PaletteChance>k__BackingField: 0.32

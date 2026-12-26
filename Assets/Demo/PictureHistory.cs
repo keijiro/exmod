@@ -5,10 +5,10 @@ namespace Rvm.Demo {
 
 sealed class PictureHistory
 {
-    // One beat of motion. Index samples by time so the trail stays the same
-    // length when switching between a 25 fps clip and a 60 fps camera.
+    // Sample in beats so the trail follows the tempo independently of
+    // the camera or video frame rate.
     const int Capacity = 8;
-    const double Interval = 0.5 / Capacity;
+    const double Interval = 1.0 / Capacity;
     RenderTexture _frames;
     double _next;
     int _count;
@@ -20,7 +20,7 @@ sealed class PictureHistory
         _next = 0;
     }
 
-    public void Record(RenderTexture picture, Material material, double time)
+    public void Record(RenderTexture picture, Material material, double position)
     {
         if (_frames == null || _frames.width != picture.width ||
             _frames.height != picture.height || _frames.graphicsFormat != picture.graphicsFormat)
@@ -39,8 +39,8 @@ sealed class PictureHistory
             material.SetTexture("_History", _frames);
         }
 
-        if (time < _next) return;
-        _next = time - time % Interval + Interval;
+        if (position < _next) return;
+        _next = position - position % Interval + Interval;
         _head = (_head + 1) % Capacity;
         _count = Mathf.Min(Capacity, _count + 1);
         Graphics.CopyTexture(picture, 0, 0, _frames, _head, 0);

@@ -24,11 +24,11 @@ sealed class BeatSequence
         for (var i = 0; i < passCount; i++) _deck[i] = i;
     }
 
-    public void Advance(double time, bool offbeat, float paletteChance)
+    public void Advance(double position, bool offbeat, float paletteChance)
     {
         // An extra drum hit splits the motion into two equal envelopes.
-        var duration = DrumMachine.Quarter / (offbeat ? 2 : 1);
-        var start = Math.Floor(time / duration) * duration;
+        var duration = offbeat ? 0.5 : 1;
+        var start = Math.Floor(position / duration) * duration;
         if (start != _start)
         {
             _start = start;
@@ -43,7 +43,7 @@ sealed class BeatSequence
             Scale = Range(0, 1);
         }
 
-        var phase = (float)((time - _start) / duration);
+        var phase = (float)((position - _start) / duration);
         var tail = Mathf.Exp(-6);
         Decay = (Mathf.Exp(-6 * phase) - tail) / (1 - tail);
     }

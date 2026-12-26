@@ -7,6 +7,11 @@ namespace Rvm.Demo {
 
 public sealed class OutputDisplay : MonoBehaviour
 {
+    internal const int MinBpm = 40, MaxBpm = 240;
+
+    [field:SerializeField, Range(MinBpm, MaxBpm)]
+    public int BPM { get; set; } = 120;
+
     [field:SerializeField, Range(0, 1)]
     public float DrumVolume { get; set; } = 0.6f;
 
@@ -23,6 +28,7 @@ public sealed class OutputDisplay : MonoBehaviour
     ContourField _contours;
     bool[] _needsContours;
     readonly PictureHistory _history = new();
+    bool _newPicture;
     RenderTexture _picture;
     RenderTexture _compositeTexture;
     PortraitFraming _framing;
@@ -54,7 +60,7 @@ public sealed class OutputDisplay : MonoBehaviour
         _drums ??= new DrumMachine(gameObject);
         _picture = picture;
         _contours.Invalidate();
-        _history.Record(picture, _material, Time.unscaledTimeAsDouble);
+        _newPicture = true;
         if (_compositeTexture != null && _compositeTexture.width == picture.width &&
             _compositeTexture.height == picture.height) return;
 
@@ -77,10 +83,16 @@ public sealed class OutputDisplay : MonoBehaviour
         // Start on the first picture and keep scheduling through source
         // changes and decoder seeks, even while the screen is blank.
         if (_drums == null) return;
-        var (time, offbeat) = _drums.Advance(OffbeatChance, DrumVolume);
+        var bpm = Mathf.Clamp(BPM, MinBpm, MaxBpm);
+        var (time, position, offbeat) = _drums.Advance(bpm, OffbeatChance, DrumVolume);
         if (_picture == null || time < 0) return;
+        if (_newPicture)
+        {
+            _history.Record(_picture, _material, position);
+            _newPicture = false;
+        }
         var now = Time.unscaledTimeAsDouble;
-        _sequence.Advance(time, offbeat, PaletteChance);
+        _sequence.Advance(position, offbeat, PaletteChance);
         var (ink, accent, paper) = _sequence.Colors;
         _material.SetColor("_Ink", ink);
         _material.SetColor("_Accent", accent);

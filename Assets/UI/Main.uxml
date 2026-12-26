@@ -8,9 +8,12 @@
                 <ui:DropdownField name="sourceDropdown" class="select-dropdown" />
                 <ui:Label text="▾" picking-mode="Ignore" class="select-icon" />
             </ui:VisualElement>
-            <ui:VisualElement class="source-control">
-                <ui:DropdownField name="effectDropdown" class="select-dropdown" />
-                <ui:Label text="▾" picking-mode="Ignore" class="select-icon" />
+            <ui:VisualElement class="effect-row">
+                <ui:VisualElement class="source-control">
+                    <ui:DropdownField name="effectDropdown" class="select-dropdown" />
+                    <ui:Label text="▾" picking-mode="Ignore" class="select-icon" />
+                </ui:VisualElement>
+                <ui:IntegerField name="bpmField" class="tempo" label="BPM" is-delayed="true" />
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

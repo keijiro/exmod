@@ -17,6 +17,7 @@ public sealed class DemoView : MonoBehaviour
     DropdownField _sourceDropdown;
     VisualElement _controls;
     DropdownField _effectDropdown;
+    IntegerField _bpmField;
     OutputDisplay _display;
     bool _showControls;
     Texture _compositeTexture;
@@ -88,6 +89,8 @@ public sealed class DemoView : MonoBehaviour
 
     internal void SetImage(Texture composite)
     {
+        if (_bpmField != null && _bpmField.value != _display.BPM)
+            _bpmField.SetValueWithoutNotify(_display.BPM);
         if (_controls != null && _compositeTexture != composite)
             _controls.style.display = _showControls || composite == null ?
                 DisplayStyle.Flex : DisplayStyle.None;
@@ -111,12 +114,14 @@ public sealed class DemoView : MonoBehaviour
 
         _controls = root.Q("controls");
         _effectDropdown = root.Q<DropdownField>("effectDropdown");
-        var effects = new List<string> { "Shuffle  ·  120 BPM" };
+        var effects = new List<string> { "Shuffle" };
         for (var i = 0; i < _display.EffectCount; i++)
             effects.Add($"{i + 1:00}  ·  {_display.EffectName(i)}");
         _effectDropdown.choices = effects;
         _effectDropdown.SetValueWithoutNotify(effects[_display.SelectedEffect + 1]);
         _effectDropdown.RegisterValueChangedCallback(OnEffectChanged);
+        _bpmField = root.Q<IntegerField>("bpmField");
+        _bpmField.RegisterValueChangedCallback(OnBpmChanged);
         _controls.style.display = _showControls || _compositeTexture == null ?
             DisplayStyle.Flex : DisplayStyle.None;
 
@@ -134,9 +139,12 @@ public sealed class DemoView : MonoBehaviour
             _sourceDropdown.UnregisterValueChangedCallback(OnSourceDropdownChanged);
         if (_effectDropdown != null)
             _effectDropdown.UnregisterValueChangedCallback(OnEffectChanged);
+        if (_bpmField != null)
+            _bpmField.UnregisterValueChangedCallback(OnBpmChanged);
         _compositeImage?.UnregisterCallback<ClickEvent>(OnImageClick);
         _controls = null;
         _effectDropdown = null;
+        _bpmField = null;
         _sourceDropdown = null;
         _compositeImage = null;
         _inputImage = null;
@@ -161,6 +169,9 @@ public sealed class DemoView : MonoBehaviour
 
     void OnEffectChanged(ChangeEvent<string> change) =>
         _display.SelectedEffect = _effectDropdown.index - 1;
+
+    void OnBpmChanged(ChangeEvent<int> change) =>
+        _display.BPM = Mathf.Clamp(change.newValue, OutputDisplay.MinBpm, OutputDisplay.MaxBpm);
 
     void OnSourceDropdownChanged(ChangeEvent<string> change)
     {
