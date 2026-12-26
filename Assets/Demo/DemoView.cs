@@ -12,11 +12,14 @@ public sealed class DemoView : MonoBehaviour
 
     readonly List<string> _sourceChoices = new();
     PanelRenderer _panelRenderer;
+    VisualElement _screen;
     Image _compositeImage;
     Image _inputImage;
+    VisualElement _sourceControl;
     DropdownField _sourceDropdown;
     Texture _compositeTexture;
     Texture _inputTexture;
+    bool _isControlHidden;
     int _uiVersion = -1;
     int _selectedSourceIndex = -1;
 
@@ -95,11 +98,15 @@ public sealed class DemoView : MonoBehaviour
         _uiVersion = version;
 
         UnbindUI();
+        _screen = root.Q("root");
         _compositeImage = root.Q<Image>("compositeImage");
         _inputImage = root.Q<Image>("inputImage");
+        _sourceControl = root.Q("sourceControl");
         _sourceDropdown = root.Q<DropdownField>("sourceDropdown");
 
         _compositeImage.scaleMode = ScaleMode.ScaleToFit;
+        _screen.RegisterCallback<ClickEvent>(OnScreenClicked);
+        UpdateControlVisibility();
         BindSourceDropdown();
         SetImage(_compositeTexture);
         SetInput(_inputTexture);
@@ -109,6 +116,9 @@ public sealed class DemoView : MonoBehaviour
     {
         if (_sourceDropdown != null)
             _sourceDropdown.UnregisterValueChangedCallback(OnSourceDropdownChanged);
+        _screen?.UnregisterCallback<ClickEvent>(OnScreenClicked);
+        _screen = null;
+        _sourceControl = null;
         _sourceDropdown = null;
         _compositeImage = null;
         _inputImage = null;
@@ -123,6 +133,19 @@ public sealed class DemoView : MonoBehaviour
         _sourceDropdown.SetEnabled(_sourceChoices.Count > 0);
         SetSelectedSource(_selectedSourceIndex);
         _sourceDropdown.RegisterValueChangedCallback(OnSourceDropdownChanged);
+    }
+
+    void UpdateControlVisibility() =>
+        _sourceControl.style.display =
+            _isControlHidden ? DisplayStyle.None : DisplayStyle.Flex;
+
+    // The images ignore the pointer, so a click on an empty area hits the screen itself.
+    // Clicks on the dropdown bubble up here with another target.
+    void OnScreenClicked(ClickEvent click)
+    {
+        if (click.target != _screen) return;
+        _isControlHidden = !_isControlHidden;
+        UpdateControlVisibility();
     }
 
     void OnSourceDropdownChanged(ChangeEvent<string> change)
