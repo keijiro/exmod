@@ -118,11 +118,13 @@ public sealed class EffectDirector : MonoBehaviour
             }
         }
         _palette = Random.Range(0, Palettes.Length);
-        Sequencer.Restart(Time.timeAsDouble);
+        _shot = default;
+        Sequencer.Start(gameObject);
     }
 
     internal void Release()
     {
+        Sequencer.Stop();
         foreach (var material in _materials) Destroy(material);
         _materials.Clear();
         _effects.Clear();
@@ -132,11 +134,11 @@ public sealed class EffectDirector : MonoBehaviour
 
     internal void Tick()
     {
-        var time = Time.timeAsDouble;
-        HandleKeys(time);
-        if (Sequencer.TryAdvance(time, out var start, out var duration))
+        if (Sequencer.TryAdvance(out var time, out var start, out var duration))
             BeginShot(start, duration);
-        Render(time);
+        HandleKeys(time);
+        // There is nothing to draw until the first beat.
+        if (_shot.Duration > 0) Render(time);
     }
 
     internal void BeginShot(double start, double duration)

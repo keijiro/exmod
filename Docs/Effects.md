@@ -30,16 +30,23 @@ motion stays smooth with a slow source or a slow model.
 ## Shots
 
 A shot is one effect with a palette, framings of the person and random values.
-Shots start on every quarter note at 120 BPM, and at random also on the eighth
-note between. Effects take their fast-in, ease-out motion from `_Env`, which
-falls from 1 at the cut to almost 0 when the next shot is due, and their steady
-motion from `_Clock`.
+Shots start on the kicks and snares of a synthesized house beat, 120 BPM by
+default: on every quarter note, and also on the eighth note between when the
+drums throw in an extra hit there. Hi-hats alone never cut. Effects take their
+fast-in, ease-out motion from `_Env`, which falls from 1 at the cut to almost 0
+when the next shot is due, and their steady motion from `_Clock`.
 
 A palette is three saturated key colors, plus a black and a white that all
 palettes share. Each shot shuffles which color takes which role (`_ColorA`,
 `_ColorB`, `_ColorC`); effects that map tones use the luminance order instead
 (`_Dark`, `_Mid`, `_Light`). A cut also changes the palette with the
 probability set on `EffectDirector`.
+
+`DrumMachine` picks the extra hits and schedules them ahead, and
+`BeatSequencer` derives the shots from its playback position, so the cuts follow
+the sound rather than the frame clock. The tempo, the chance of an extra hit and
+the drum volume (zero for silent playback) are under `Sequencer` on
+`EffectDirector`.
 
 ## Adding an effect
 
