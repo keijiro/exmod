@@ -13,8 +13,10 @@ public sealed class DemoView : MonoBehaviour
     readonly List<string> _sourceChoices = new();
     PanelRenderer _panelRenderer;
     Image _compositeImage;
+    Image _inputImage;
     DropdownField _sourceDropdown;
     Texture _compositeTexture;
+    Texture _inputTexture;
     int _uiVersion = -1;
     int _selectedSourceIndex = -1;
 
@@ -41,6 +43,7 @@ public sealed class DemoView : MonoBehaviour
         if (_panelRenderer != null)
             _panelRenderer.UnregisterUIReloadCallback(OnUIReload);
         _panelRenderer = null;
+        _inputTexture = null;
         UnbindUI();
     }
 
@@ -76,6 +79,16 @@ public sealed class DemoView : MonoBehaviour
         _compositeImage.MarkDirtyRepaint();
     }
 
+    internal void SetInput(Texture input)
+    {
+        _inputTexture = input;
+        if (_inputImage == null) return;
+        _inputImage.image = input;
+        if (input == null) return;
+        _inputImage.style.aspectRatio = (float)input.width / input.height;
+        _inputImage.MarkDirtyRepaint();
+    }
+
     void OnUIReload(PanelRenderer renderer, VisualElement root, int version)
     {
         if (root == null || version == _uiVersion) return;
@@ -83,11 +96,13 @@ public sealed class DemoView : MonoBehaviour
 
         UnbindUI();
         _compositeImage = root.Q<Image>("compositeImage");
+        _inputImage = root.Q<Image>("inputImage");
         _sourceDropdown = root.Q<DropdownField>("sourceDropdown");
 
         _compositeImage.scaleMode = ScaleMode.ScaleToFit;
         BindSourceDropdown();
         SetImage(_compositeTexture);
+        SetInput(_inputTexture);
     }
 
     void UnbindUI()
@@ -96,6 +111,7 @@ public sealed class DemoView : MonoBehaviour
             _sourceDropdown.UnregisterValueChangedCallback(OnSourceDropdownChanged);
         _sourceDropdown = null;
         _compositeImage = null;
+        _inputImage = null;
     }
 
     void BindSourceDropdown()

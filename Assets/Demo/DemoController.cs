@@ -28,7 +28,10 @@ public sealed class DemoController : MonoBehaviour
     void Update()
     {
         if (_source.TryGetFrame(out var frame))
+        {
+            _view.SetInput(frame);
             _presentation.Enqueue(frame);
+        }
 
         _presentation.Tick();
         _effects.Tick();
@@ -77,8 +80,12 @@ public sealed class DemoController : MonoBehaviour
         _view.SetSelectedSource(_source.SelectedSourceIndex);
     }
 
-    void OnSynchronizationResetRequested() =>
+    void OnSynchronizationResetRequested(bool loop)
+    {
+        // The texture goes away with its source, while a loop goes on in the same one.
+        if (!loop) _view.SetInput(null);
         _presentation.ResetSynchronization();
+    }
 }
 
 } // namespace Rvm.Demo

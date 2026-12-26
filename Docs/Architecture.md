@@ -14,7 +14,7 @@ DemoInput                camera or video frames
     MatteGenerator       matte (RVM)      -> SubjectFrame     mask and tone
     PoseDetector         keypoints        -> SubjectTracker   joints and crop
   EffectDirector         cuts on the beat and draws one pass of Effects.shader
-DemoView                 shows the result in a UI Toolkit image
+DemoView                 shows the result, and the input in a corner, with UI Toolkit
 ```
 
 Inference and drawing run at different rates. `PresentationPipeline` hands over a frame

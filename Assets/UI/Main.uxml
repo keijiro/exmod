@@ -2,6 +2,7 @@
     <ui:Style src="Main.uss" />
     <ui:VisualElement name="root" class="screen">
         <ui:Image name="compositeImage" class="composite-image" />
+        <ui:Image name="inputImage" picking-mode="Ignore" class="input-image" />
         <ui:VisualElement class="source-control">
             <ui:DropdownField name="sourceDropdown" class="select-dropdown" />
             <ui:Label text="▾" picking-mode="Ignore" class="select-icon" />
